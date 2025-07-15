@@ -108,7 +108,6 @@ export function SkinAnalyzer() {
           }
         }, "image/jpeg");
         
-        // Stop camera stream after capture
         if (videoRef.current.srcObject) {
             const stream = videoRef.current.srcObject as MediaStream;
             stream.getTracks().forEach(track => track.stop());
@@ -167,14 +166,14 @@ export function SkinAnalyzer() {
 
   return (
     <div className="w-full">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">AI Skin Analyzer</h2>
-        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">Analyze your skin by using your camera or uploading a photo.</p>
+      <div className="text-center mb-8">
+        <h1 className="text-3xl font-bold tracking-tight">AI Skin Analyzer</h1>
+        <p className="mt-2 text-muted-foreground">Analyze your skin by using your camera or uploading a photo.</p>
       </div>
 
       <div className="grid gap-8">
         <div className="lg:col-span-2">
-          <Card className="h-full">
+          <Card className="h-full bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><UploadCloud className="h-6 w-6" />Provide Your Photo</CardTitle>
               <CardDescription>Select your skin type and provide a photo for analysis.</CardDescription>
@@ -194,7 +193,7 @@ export function SkinAnalyzer() {
                     <SelectItem value="sensitive">Sensitive</SelectItem>
                   </SelectContent>
                 </Select>
-                 <p className="text-xs text-muted-foreground">Not sure? Take our <a href="#quiz" className="underline hover:text-foreground">skin type quiz</a> below.</p>
+                 <p className="text-xs text-muted-foreground">Not sure? Take our skin type quiz.</p>
               </div>
 
               <Tabs defaultValue="upload" className="w-full" onValueChange={resetState}>
@@ -210,7 +209,7 @@ export function SkinAnalyzer() {
                 </TabsContent>
                 <TabsContent value="camera" className="pt-4">
                   <div className="space-y-4">
-                    <div className="relative aspect-square w-full overflow-hidden rounded-lg border bg-black">
+                    <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-black">
                        <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
                        {preview && <Image src={preview} alt="Captured skin preview" layout="fill" className="object-cover z-10" />}
                     </div>
@@ -233,7 +232,7 @@ export function SkinAnalyzer() {
               {preview && !loading && (
                 <div className="mt-4">
                   <p className="text-sm font-medium mb-2">Image Preview:</p>
-                  <div className="relative aspect-square w-full overflow-hidden rounded-lg border">
+                  <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg border">
                     <Image src={preview} alt="Skin preview" fill className="object-cover" />
                   </div>
                 </div>
@@ -249,73 +248,75 @@ export function SkinAnalyzer() {
           </Card>
         </div>
 
-        <div className="lg:col-span-3">
-          <Card className="h-full">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Bot className="h-6 w-6" />AI Analysis & Advice</CardTitle>
-              <CardDescription>Results from our AI will appear here.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {loading && <AnalysisSkeleton />}
-              {error && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Error</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-              {!loading && !error && analysis && advice && (
-                <div className="space-y-8">
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-semibold flex items-center gap-2"><Stethoscope className="h-5 w-5 text-primary-foreground" />Skin Analysis</h3>
-                    <div className="space-y-4 rounded-lg border bg-background p-4">
-                        <div className="flex items-center gap-4">
-                             <HeartPulse className="h-6 w-6 text-primary-foreground" />
-                            <div>
-                                <p className="font-semibold">Overall Health</p>
-                                <p className="text-muted-foreground">{analysis.overallHealth}</p>
+        { (analysis || loading) && 
+            <div className="lg:col-span-3">
+            <Card className="h-full bg-card">
+                <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Bot className="h-6 w-6" />AI Analysis & Advice</CardTitle>
+                <CardDescription>Results from our AI will appear here.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                {loading && <AnalysisSkeleton />}
+                {error && (
+                    <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertTitle>Error</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                )}
+                {!loading && !error && analysis && advice && (
+                    <div className="space-y-8">
+                    <div className="space-y-4">
+                        <h3 className="text-xl font-semibold flex items-center gap-2"><Stethoscope className="h-5 w-5 text-primary" />Skin Analysis</h3>
+                        <div className="space-y-4 rounded-lg border bg-background p-4">
+                            <div className="flex items-center gap-4">
+                                <HeartPulse className="h-6 w-6 text-primary" />
+                                <div>
+                                    <p className="font-semibold">Overall Health</p>
+                                    <p className="text-muted-foreground">{analysis.overallHealth}</p>
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <p className="font-semibold">Detected Issues:</p>
+                                {analysis.issues.length > 0 ? (
+                                    <ul className="space-y-3">
+                                    {analysis.issues.map((issue, index) => (
+                                        <li key={index} className="space-y-1">
+                                        <div className="flex justify-between text-sm">
+                                            <span className="font-medium">{issue}</span>
+                                            <span className="text-muted-foreground">{Math.round(analysis.confidenceLevels[index] * 100)}% confidence</span>
+                                        </div>
+                                        <Progress value={analysis.confidenceLevels[index] * 100} className="h-2" />
+                                        </li>
+                                    ))}
+                                    </ul>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground">No specific issues detected. Your skin looks healthy!</p>
+                                )}
                             </div>
                         </div>
-                        <div className="space-y-2">
-                            <p className="font-semibold">Detected Issues:</p>
-                            {analysis.issues.length > 0 ? (
-                                <ul className="space-y-3">
-                                {analysis.issues.map((issue, index) => (
-                                    <li key={index} className="space-y-1">
-                                    <div className="flex justify-between text-sm">
-                                        <span className="font-medium">{issue}</span>
-                                        <span className="text-muted-foreground">{Math.round(analysis.confidenceLevels[index] * 100)}% confidence</span>
-                                    </div>
-                                    <Progress value={analysis.confidenceLevels[index] * 100} className="h-2" />
-                                    </li>
-                                ))}
-                                </ul>
-                            ) : (
-                                <p className="text-sm text-muted-foreground">No specific issues detected. Your skin looks healthy!</p>
-                            )}
+                    </div>
+                    <div className="space-y-4">
+                        <h3 className="text-xl font-semibold flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" />Personalized Advice</h3>
+                        <div className="prose prose-sm max-w-none rounded-lg border bg-background p-4 text-foreground">
+                        <p>{advice.advice}</p>
                         </div>
                     </div>
-                  </div>
-                   <div className="space-y-4">
-                    <h3 className="text-xl font-semibold flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary-foreground" />Personalized Advice</h3>
-                    <div className="prose prose-sm max-w-none rounded-lg border bg-background p-4 text-foreground">
-                       <p>{advice.advice}</p>
                     </div>
-                  </div>
-                </div>
-              )}
-              {!loading && !analysis && !error && (
-                 <div className="text-center text-muted-foreground py-12">
-                    <Bot className="mx-auto h-12 w-12" />
-                    <p className="mt-4">Your personalized skincare report will be generated here.</p>
-                </div>
-              )}
-            </CardContent>
-             <CardFooter>
-                <p className="text-xs text-muted-foreground">Disclaimer: DermAssist AI provides suggestions and is not a substitute for professional medical advice. Consult a dermatologist for any serious concerns.</p>
-             </CardFooter>
-          </Card>
-        </div>
+                )}
+                {!loading && !analysis && !error && (
+                    <div className="text-center text-muted-foreground py-12">
+                        <Bot className="mx-auto h-12 w-12" />
+                        <p className="mt-4">Your personalized skincare report will be generated here.</p>
+                    </div>
+                )}
+                </CardContent>
+                <CardFooter>
+                    <p className="text-xs text-muted-foreground">Disclaimer: DermAssist AI provides suggestions and is not a substitute for professional medical advice. Consult a dermatologist for any serious concerns.</p>
+                </CardFooter>
+            </Card>
+            </div>
+        }
       </div>
     </div>
   );

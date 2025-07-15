@@ -55,7 +55,7 @@ export function ProductRecommendations() {
   return (
     <div className="w-full">
       <div className="text-center mb-12">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">Curated For You</h2>
+        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Curated For You</h2>
         <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
           Top-rated products to help you achieve your skincare goals.
         </p>
@@ -63,15 +63,14 @@ export function ProductRecommendations() {
       <Carousel
         opts={{
           align: "start",
-          loop: true,
         }}
         className="w-full"
       >
         <CarouselContent>
           {recommendedProducts.map((product, index) => (
-            <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
+            <CarouselItem key={index} className="basis-2/3">
               <div className="p-1">
-                <Card className="h-full flex flex-col">
+                <Card className="h-full flex flex-col bg-card">
                   <CardHeader className="p-0">
                     <div className="relative aspect-square w-full overflow-hidden rounded-t-lg">
                       <Image
@@ -83,14 +82,14 @@ export function ProductRecommendations() {
                       />
                     </div>
                   </CardHeader>
-                  <CardContent className="flex-1 flex flex-col p-6">
-                    <CardTitle className="text-xl font-semibold mb-2">{product.name}</CardTitle>
-                    <CardDescription className="flex-1 mb-4">{product.description}</CardDescription>
+                  <CardContent className="flex-1 flex flex-col p-4">
+                    <CardTitle className="text-lg font-semibold mb-2">{product.name}</CardTitle>
+                    <CardDescription className="flex-1 mb-4 text-sm">{product.description}</CardDescription>
                     <div className="flex justify-between items-center">
-                      <p className="text-2xl font-bold text-foreground">{product.price}</p>
-                      <Button>
+                      <p className="text-xl font-bold text-foreground">{product.price}</p>
+                      <Button size="sm">
                         <ShoppingCart className="mr-2 h-4 w-4" />
-                        Add to Cart
+                        Add
                       </Button>
                     </div>
                   </CardContent>
