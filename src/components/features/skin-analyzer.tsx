@@ -61,7 +61,7 @@ export function SkinAnalyzer() {
       toast({
         variant: "destructive",
         title: "Missing information",
-        description: "Please upload an image and select your skin type.",
+        description: "Please upload a photo and select your skin type.",
       });
       return;
     }
@@ -100,15 +100,15 @@ export function SkinAnalyzer() {
     <div className="w-full">
       <div className="text-center mb-12">
         <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">AI Skin Analyzer</h2>
-        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">Upload a clear, well-lit photo of your skin to get started.</p>
+        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">Upload a photo from your library to get started.</p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-5 lg:gap-12">
+      <div className="grid gap-8">
         <div className="lg:col-span-2">
           <Card className="h-full">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><UploadCloud className="h-6 w-6" />Upload Your Photo</CardTitle>
-              <CardDescription>Select your skin type and upload an image.</CardDescription>
+              <CardDescription>Select your skin type and choose a photo from your device.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-2">

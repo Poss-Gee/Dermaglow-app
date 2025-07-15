@@ -20,8 +20,10 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <div className="relative flex min-h-screen w-full flex-col bg-background">
-          {children}
+        <div className="relative flex min-h-screen w-full flex-col items-center bg-background">
+          <div className="w-full max-w-lg">
+            {children}
+          </div>
         </div>
         <Toaster />
       </body>

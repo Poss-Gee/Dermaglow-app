@@ -20,11 +20,11 @@ export default function Home() {
             <div className="h-64- w-64- bg-gradient-to-tr from-accent to-pink-300 blur-3xl" />
           </div>
           <div className="container relative mx-auto px-4">
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl">
+            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl md:text-6xl">
               Meet <span className="text-accent-foreground">DermAssist AI</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-              Your personal AI-powered skincare assistant. Scan your skin, get instant analysis, and receive personalized advice.
+              Your personal AI-powered skincare assistant. Upload a photo of your skin, get instant analysis, and receive personalized advice.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <Button size="lg" asChild>
