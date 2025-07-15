@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { analyzeSkin, AnalyzeSkinOutput } from "@/ai/flows/skin-analyzer";
 import { getPersonalizedAdvice, PersonalizedAdviceOutput } from "@/ai/flows/personalized-advice";
@@ -10,10 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { UploadCloud, Bot, Stethoscope, HeartPulse, Sparkles, Loader2, AlertCircle } from "lucide-react";
+import { UploadCloud, Bot, Stethoscope, HeartPulse, Sparkles, Loader2, AlertCircle, Camera, FileUp } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function SkinAnalyzer() {
   const [file, setFile] = useState<File | null>(null);
@@ -24,6 +25,49 @@ export function SkinAnalyzer() {
   const [analysis, setAnalysis] = useState<AnalyzeSkinOutput | null>(null);
   const [advice, setAdvice] = useState<PersonalizedAdviceOutput | null>(null);
   const { toast } = useToast();
+
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      if (hasCameraPermission === null) return;
+      
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings to use this feature.',
+        });
+      }
+    };
+
+    getCameraPermission();
+
+    return () => {
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [hasCameraPermission, toast]);
+
+  const resetState = () => {
+    setFile(null);
+    setPreview(null);
+    setAnalysis(null);
+    setAdvice(null);
+    setError(null);
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -36,15 +80,40 @@ export function SkinAnalyzer() {
         });
         return;
       }
+      resetState();
       setFile(selectedFile);
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreview(reader.result as string);
       };
       reader.readAsDataURL(selectedFile);
-      setAnalysis(null);
-      setAdvice(null);
-      setError(null);
+    }
+  };
+  
+  const handleCapture = () => {
+    if (videoRef.current) {
+      const canvas = document.createElement("canvas");
+      canvas.width = videoRef.current.videoWidth;
+      canvas.height = videoRef.current.videoHeight;
+      const context = canvas.getContext("2d");
+      if (context) {
+        context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+        const dataUri = canvas.toDataURL("image/jpeg");
+        setPreview(dataUri);
+
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const capturedFile = new File([blob], "capture.jpg", { type: "image/jpeg" });
+            setFile(capturedFile);
+          }
+        }, "image/jpeg");
+        
+        // Stop camera stream after capture
+        if (videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+        }
+      }
     }
   };
 
@@ -61,7 +130,7 @@ export function SkinAnalyzer() {
       toast({
         variant: "destructive",
         title: "Missing information",
-        description: "Please upload a photo and select your skin type.",
+        description: "Please provide a photo and select your skin type.",
       });
       return;
     }
@@ -100,15 +169,15 @@ export function SkinAnalyzer() {
     <div className="w-full">
       <div className="text-center mb-12">
         <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">AI Skin Analyzer</h2>
-        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">Upload a photo from your library to get started.</p>
+        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">Analyze your skin by using your camera or uploading a photo.</p>
       </div>
 
       <div className="grid gap-8">
         <div className="lg:col-span-2">
           <Card className="h-full">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><UploadCloud className="h-6 w-6" />Upload Your Photo</CardTitle>
-              <CardDescription>Select your skin type and choose a photo from your device.</CardDescription>
+              <CardTitle className="flex items-center gap-2"><UploadCloud className="h-6 w-6" />Provide Your Photo</CardTitle>
+              <CardDescription>Select your skin type and provide a photo for analysis.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-2">
@@ -127,11 +196,41 @@ export function SkinAnalyzer() {
                 </Select>
                  <p className="text-xs text-muted-foreground">Not sure? Take our <a href="#quiz" className="underline hover:text-foreground">skin type quiz</a> below.</p>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="picture">Skin Photo</Label>
-                <Input id="picture" type="file" accept="image/png, image/jpeg, image/webp" onChange={handleFileChange} />
-              </div>
-              {preview && (
+
+              <Tabs defaultValue="upload" className="w-full" onValueChange={resetState}>
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="upload" onClick={() => setHasCameraPermission(null)}><FileUp className="mr-2"/>Upload Photo</TabsTrigger>
+                  <TabsTrigger value="camera" onClick={() => setHasCameraPermission(false)}><Camera className="mr-2"/>Use Camera</TabsTrigger>
+                </TabsList>
+                <TabsContent value="upload" className="pt-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="picture">Skin Photo</Label>
+                    <Input id="picture" type="file" accept="image/png, image/jpeg, image/webp" onChange={handleFileChange} />
+                  </div>
+                </TabsContent>
+                <TabsContent value="camera" className="pt-4">
+                  <div className="space-y-4">
+                    <div className="relative aspect-square w-full overflow-hidden rounded-lg border bg-black">
+                       <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                       {preview && <Image src={preview} alt="Captured skin preview" layout="fill" className="object-cover z-10" />}
+                    </div>
+                    {hasCameraPermission === false && (
+                      <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>Camera Access Required</AlertTitle>
+                        <AlertDescription>Please allow camera access to use this feature.</AlertDescription>
+                      </Alert>
+                    )}
+                    {!preview && (
+                        <Button onClick={handleCapture} disabled={!hasCameraPermission} className="w-full">
+                            <Camera className="mr-2"/>Take Photo
+                        </Button>
+                    )}
+                  </div>
+                </TabsContent>
+              </Tabs>
+              
+              {preview && !loading && (
                 <div className="mt-4">
                   <p className="text-sm font-medium mb-2">Image Preview:</p>
                   <div className="relative aspect-square w-full overflow-hidden rounded-lg border">
@@ -139,6 +238,7 @@ export function SkinAnalyzer() {
                   </div>
                 </div>
               )}
+
             </CardContent>
             <CardFooter>
               <Button onClick={handleSubmit} disabled={loading || !file || !skinType} className="w-full">
