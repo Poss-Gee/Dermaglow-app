@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import Link from "next/link";
 
 export function SkinAnalyzer() {
   const [file, setFile] = useState<File | null>(null);
@@ -31,6 +32,7 @@ export function SkinAnalyzer() {
 
   useEffect(() => {
     const getCameraPermission = async () => {
+      // Only run if the user has selected the camera tab.
       if (hasCameraPermission === null) return;
       
       try {
@@ -193,13 +195,16 @@ export function SkinAnalyzer() {
                     <SelectItem value="sensitive">Sensitive</SelectItem>
                   </SelectContent>
                 </Select>
-                 <p className="text-xs text-muted-foreground">Not sure? Take our skin type quiz.</p>
+                 <Link href="/profile" className="text-xs text-muted-foreground hover:underline">Not sure? Take our skin type quiz.</Link>
               </div>
 
-              <Tabs defaultValue="upload" className="w-full" onValueChange={resetState}>
+              <Tabs defaultValue="upload" className="w-full" onValueChange={(value) => {
+                  resetState();
+                  setHasCameraPermission(value === 'camera' ? false : null);
+              }}>
                 <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="upload" onClick={() => setHasCameraPermission(null)}><FileUp className="mr-2"/>Upload Photo</TabsTrigger>
-                  <TabsTrigger value="camera" onClick={() => setHasCameraPermission(false)}><Camera className="mr-2"/>Use Camera</TabsTrigger>
+                  <TabsTrigger value="upload"><FileUp className="mr-2"/>Upload Photo</TabsTrigger>
+                  <TabsTrigger value="camera"><Camera className="mr-2"/>Use Camera</TabsTrigger>
                 </TabsList>
                 <TabsContent value="upload" className="pt-4">
                   <div className="space-y-2">
@@ -210,8 +215,8 @@ export function SkinAnalyzer() {
                 <TabsContent value="camera" className="pt-4">
                   <div className="space-y-4">
                     <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-black">
-                       <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                       {preview && <Image src={preview} alt="Captured skin preview" layout="fill" className="object-cover z-10" />}
+                       { !preview && <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline /> }
+                       { preview && <Image src={preview} alt="Captured skin preview" layout="fill" className="object-cover z-10" /> }
                     </div>
                     {hasCameraPermission === false && (
                       <Alert variant="destructive">
@@ -229,7 +234,7 @@ export function SkinAnalyzer() {
                 </TabsContent>
               </Tabs>
               
-              {preview && !loading && (
+              {preview && !analysis && (
                 <div className="mt-4">
                   <p className="text-sm font-medium mb-2">Image Preview:</p>
                   <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg border">

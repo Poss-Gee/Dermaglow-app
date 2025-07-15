@@ -10,8 +10,8 @@ export default function ChatPage() {
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center text-center h-96">
             <MessageCircle className="w-16 h-16 text-muted-foreground mb-4"/>
-            <h2 className="text-2xl font-bold">Coming Soon</h2>
-            <p className="text-muted-foreground">Our chat feature is under construction.</p>
+            <h2 className="text-2xl font-bold">Chat with an Expert</h2>
+            <p className="text-muted-foreground">Ask our AI assistant for skincare advice.</p>
         </CardContent>
        </Card>
     </div>
