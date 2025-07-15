@@ -1,9 +1,9 @@
-import { SkinTypeQuiz } from "@/components/features/skin-type-quiz";
+import { UserProfile } from "@/components/features/user-profile";
 
 export default function ProfilePage() {
   return (
-    <div className="p-4">
-      <SkinTypeQuiz />
+    <div className="bg-background">
+      <UserProfile />
     </div>
   );
 }

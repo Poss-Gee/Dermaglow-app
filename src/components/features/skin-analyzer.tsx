@@ -165,6 +165,8 @@ export function SkinAnalyzer() {
       setLoading(false);
     }
   };
+  
+  const currentTab = preview ? 'preview' : 'input';
 
   return (
     <div className="w-full">
@@ -174,84 +176,97 @@ export function SkinAnalyzer() {
       </div>
 
       <div className="grid gap-8">
-        <div className="lg:col-span-2">
-          <Card className="h-full bg-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2"><UploadCloud className="h-6 w-6" />Provide Your Photo</CardTitle>
-              <CardDescription>Select your skin type and provide a photo for analysis.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="skin-type">Skin Type</Label>
-                <Select value={skinType} onValueChange={setSkinType} required>
-                  <SelectTrigger id="skin-type" aria-label="Select skin type">
-                    <SelectValue placeholder="Select your skin type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="normal">Normal</SelectItem>
-                    <SelectItem value="oily">Oily</SelectItem>
-                    <SelectItem value="dry">Dry</SelectItem>
-                    <SelectItem value="combination">Combination</SelectItem>
-                    <SelectItem value="sensitive">Sensitive</SelectItem>
-                  </SelectContent>
-                </Select>
-                 <Link href="/profile" className="text-xs text-muted-foreground hover:underline">Not sure? Take our skin type quiz.</Link>
-              </div>
-
-              <Tabs defaultValue="upload" className="w-full" onValueChange={(value) => {
-                  resetState();
-                  setHasCameraPermission(value === 'camera' ? false : null);
-              }}>
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="upload"><FileUp className="mr-2"/>Upload Photo</TabsTrigger>
-                  <TabsTrigger value="camera"><Camera className="mr-2"/>Use Camera</TabsTrigger>
-                </TabsList>
-                <TabsContent value="upload" className="pt-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="picture">Skin Photo</Label>
-                    <Input id="picture" type="file" accept="image/png, image/jpeg, image/webp" onChange={handleFileChange} />
-                  </div>
-                </TabsContent>
-                <TabsContent value="camera" className="pt-4">
-                  <div className="space-y-4">
-                    <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-black">
-                       { !preview && <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline /> }
-                       { preview && <Image src={preview} alt="Captured skin preview" layout="fill" className="object-cover z-10" /> }
+        { (currentTab === 'input' || (preview && analysis)) &&
+            <div className="lg:col-span-2">
+                <Card className="h-full bg-card">
+                    <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><UploadCloud className="h-6 w-6" />Provide Your Photo</CardTitle>
+                    <CardDescription>Select your skin type and provide a photo for analysis.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="skin-type">Skin Type</Label>
+                        <Select value={skinType} onValueChange={setSkinType} required>
+                        <SelectTrigger id="skin-type" aria-label="Select skin type">
+                            <SelectValue placeholder="Select your skin type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="normal">Normal</SelectItem>
+                            <SelectItem value="oily">Oily</SelectItem>
+                            <SelectItem value="dry">Dry</SelectItem>
+                            <SelectItem value="combination">Combination</SelectItem>
+                            <SelectItem value="sensitive">Sensitive</SelectItem>
+                        </SelectContent>
+                        </Select>
+                        <Link href="/profile" className="text-xs text-muted-foreground hover:underline">Not sure? Take our skin type quiz.</Link>
                     </div>
-                    {hasCameraPermission === false && (
-                      <Alert variant="destructive">
-                        <AlertCircle className="h-4 w-4" />
-                        <AlertTitle>Camera Access Required</AlertTitle>
-                        <AlertDescription>Please allow camera access to use this feature.</AlertDescription>
-                      </Alert>
-                    )}
-                    {!preview && (
-                        <Button onClick={handleCapture} disabled={!hasCameraPermission} className="w-full">
-                            <Camera className="mr-2"/>Take Photo
-                        </Button>
-                    )}
-                  </div>
-                </TabsContent>
-              </Tabs>
-              
-              {preview && !analysis && (
-                <div className="mt-4">
-                  <p className="text-sm font-medium mb-2">Image Preview:</p>
-                  <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg border">
-                    <Image src={preview} alt="Skin preview" fill className="object-cover" />
-                  </div>
-                </div>
-              )}
 
-            </CardContent>
-            <CardFooter>
-              <Button onClick={handleSubmit} disabled={loading || !file || !skinType} className="w-full">
-                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                Analyze Skin
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
+                    <Tabs defaultValue="upload" className="w-full" onValueChange={(value) => {
+                        resetState();
+                        setHasCameraPermission(value === 'camera' ? false : null);
+                    }}>
+                        <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="upload"><FileUp className="mr-2"/>Upload Photo</TabsTrigger>
+                        <TabsTrigger value="camera"><Camera className="mr-2"/>Use Camera</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="upload" className="pt-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="picture">Skin Photo</Label>
+                            <Input id="picture" type="file" accept="image/png, image/jpeg, image/webp" onChange={handleFileChange} />
+                        </div>
+                        </TabsContent>
+                        <TabsContent value="camera" className="pt-4">
+                        <div className="space-y-4">
+                            <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-black">
+                                <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                            </div>
+                            {hasCameraPermission === false && (
+                            <Alert variant="destructive">
+                                <AlertCircle className="h-4 w-4" />
+                                <AlertTitle>Camera Access Required</AlertTitle>
+                                <AlertDescription>Please allow camera access to use this feature.</AlertDescription>
+                            </Alert>
+                            )}
+                            <Button onClick={handleCapture} disabled={!hasCameraPermission} className="w-full">
+                                <Camera className="mr-2"/>Take Photo
+                            </Button>
+                        </div>
+                        </TabsContent>
+                    </Tabs>
+                    
+                    </CardContent>
+                    <CardFooter>
+                    <Button onClick={handleSubmit} disabled={loading || !file || !skinType} className="w-full">
+                        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                        Analyze Skin
+                    </Button>
+                    </CardFooter>
+                </Card>
+            </div>
+        }
+
+        {preview && !analysis && !loading && (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Image Preview</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg border">
+                        <Image src={preview} alt="Skin preview" fill className="object-cover" />
+                    </div>
+                </CardContent>
+                <CardFooter className="flex-col gap-4">
+                     <Button onClick={handleSubmit} disabled={loading || !file || !skinType} className="w-full">
+                        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                        Analyze Skin
+                    </Button>
+                    <Button variant="outline" onClick={() => resetState()} className="w-full">
+                        Choose a different image
+                    </Button>
+                </CardFooter>
+            </Card>
+        )}
+
 
         { (analysis || loading) && 
             <div className="lg:col-span-3">
@@ -281,6 +296,14 @@ export function SkinAnalyzer() {
                                     <p className="text-muted-foreground">{analysis.overallHealth}</p>
                                 </div>
                             </div>
+                             {preview && (
+                                <div className="mt-4">
+                                <p className="text-sm font-medium mb-2">Analyzed Image:</p>
+                                <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg border">
+                                    <Image src={preview} alt="Skin preview" fill className="object-cover" />
+                                </div>
+                                </div>
+                            )}
                             <div className="space-y-2">
                                 <p className="font-semibold">Detected Issues:</p>
                                 {analysis.issues.length > 0 ? (
@@ -307,6 +330,9 @@ export function SkinAnalyzer() {
                         <p>{advice.advice}</p>
                         </div>
                     </div>
+                     <Button variant="outline" onClick={() => resetState()} className="w-full">
+                        Start a New Scan
+                    </Button>
                     </div>
                 )}
                 {!loading && !analysis && !error && (
@@ -340,6 +366,10 @@ function AnalysisSkeleton() {
                             <Skeleton className="h-4 w-24" />
                             <Skeleton className="h-4 w-32" />
                         </div>
+                    </div>
+                     <div className="mt-4">
+                        <Skeleton className="h-4 w-24 mb-2" />
+                        <Skeleton className="aspect-square w-full max-w-sm mx-auto rounded-lg"/>
                     </div>
                     <div className="space-y-3 pt-2">
                         <Skeleton className="h-4 w-28" />
