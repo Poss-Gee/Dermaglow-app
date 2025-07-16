@@ -23,8 +23,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const { signUp } = useAuth();
+  const { signUp, loading, isFirebaseConfigured } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -38,7 +37,7 @@ export default function SignupPage() {
       });
       return;
     }
-    setLoading(true);
+
     try {
       await signUp(email, password);
       toast({
@@ -52,7 +51,6 @@ export default function SignupPage() {
         title: "Sign Up Failed",
         description: error.message || "Could not create account. Please try again.",
       });
-      setLoading(false);
     }
   };
 
@@ -74,7 +72,7 @@ export default function SignupPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              disabled={loading}
+              disabled={loading || !isFirebaseConfigured}
             />
           </div>
           <div className="grid gap-2">
@@ -85,7 +83,7 @@ export default function SignupPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              disabled={loading}
+              disabled={loading || !isFirebaseConfigured}
             />
           </div>
            <div className="grid gap-2">
@@ -96,10 +94,10 @@ export default function SignupPage() {
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={loading}
+              disabled={loading || !isFirebaseConfigured}
             />
           </div>
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full" disabled={loading || !isFirebaseConfigured}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Sign Up
           </Button>

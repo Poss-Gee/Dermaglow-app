@@ -6,7 +6,16 @@ import { AuthContext, AuthContextType } from '@/components/providers/auth-provid
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    // This can happen if the provider has not yet mounted.
+    // We can return a default unconfigured state to prevent crashing.
+    return {
+        user: null,
+        loading: true,
+        isFirebaseConfigured: false,
+        signUp: () => Promise.reject(new Error("AuthProvider not ready")),
+        signIn: () => Promise.reject(new Error("AuthProvider not ready")),
+        signOut: () => Promise.reject(new Error("AuthProvider not ready")),
+    };
   }
   return context;
 };

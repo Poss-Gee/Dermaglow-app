@@ -22,14 +22,12 @@ import { Logo } from "@/components/icons/logo";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const { signIn } = useAuth();
+  const { signIn, loading, isFirebaseConfigured } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     try {
       await signIn(email, password);
       router.push("/");
@@ -39,7 +37,6 @@ export default function LoginPage() {
         title: "Sign In Failed",
         description: error.message || "Please check your credentials and try again.",
       });
-      setLoading(false);
     }
   };
 
@@ -61,7 +58,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              disabled={loading}
+              disabled={loading || !isFirebaseConfigured}
             />
           </div>
           <div className="grid gap-2">
@@ -72,10 +69,10 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              disabled={loading}
+              disabled={loading || !isFirebaseConfigured}
             />
           </div>
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full" disabled={loading || !isFirebaseConfigured}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Sign In
           </Button>
