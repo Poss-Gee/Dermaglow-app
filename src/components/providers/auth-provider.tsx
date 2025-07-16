@@ -23,7 +23,16 @@ export interface AuthContextType {
   signOut: () => Promise<void>;
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const unconfiguredAuthContext: AuthContextType = {
+    user: null,
+    loading: false,
+    signUp: () => Promise.reject(new Error("Firebase not configured")),
+    signIn: () => Promise.reject(new Error("Firebase not configured")),
+    signOut: () => Promise.reject(new Error("Firebase not configured")),
+};
+
+
+export const AuthContext = createContext<AuthContextType>(unconfiguredAuthContext);
 
 const publicRoutes = ['/login', '/signup'];
 
@@ -33,7 +42,7 @@ const NoFirebaseWarning = () => (
             <Terminal className="h-4 w-4" />
             <AlertTitle>Firebase Not Configured</AlertTitle>
             <AlertDescription>
-                <p>The application is running without authentication features.</p>
+                <p>Authentication is disabled.</p>
                 <p className="mt-2 text-xs">
                     Please create a <strong>.env.local</strong> file with your Firebase project credentials to enable login and signup.
                 </p>
@@ -71,14 +80,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [pathname, router]);
 
   if (!auth) {
-    if (publicRoutes.includes(pathname)) {
-        return <>{children}</>
-    }
-    return (
-        <>
-            <NoFirebaseWarning/>
-            {children}
-        </>
+     return (
+        <AuthContext.Provider value={unconfiguredAuthContext}>
+            {publicRoutes.includes(pathname) ? children : <NoFirebaseWarning />}
+        </AuthContext.Provider>
     )
   }
 
