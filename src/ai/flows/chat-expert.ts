@@ -43,7 +43,7 @@ const prompt = ai.definePrompt({
   prompt: `
     Chat History:
     {{#each history}}
-      {{role}}: {{content}}
+      {{this.role}}: {{this.content}}
     {{/each}}
     
     New User Message: {{{newMessage}}}
