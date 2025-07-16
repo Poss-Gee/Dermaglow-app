@@ -5,38 +5,24 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { Camera, ChevronRight, Cog, Bell, Globe, Moon, Shield, LogOut } from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth';
-import { useRouter } from 'next/navigation';
+import { Camera, ChevronRight, Cog, Bell, Globe, Moon, Shield } from 'lucide-react';
 
 export function UserProfile() {
-  const { user, signOut } = useAuth();
-  const router = useRouter();
-
-  const handleSignOut = async () => {
-    await signOut();
-    router.push('/login');
-  };
-
-  if (!user) {
-    return null; // Or a loading spinner
-  }
-
   return (
     <div className="flex flex-col text-foreground">
         <div className="flex items-center gap-4 mb-6">
             <div className="relative">
               <Avatar className="w-24 h-24 border-4 border-background shadow-md">
-                <AvatarImage src={user.photoURL || `https://placehold.co/100x100.png`} alt={user.displayName || 'User'} data-ai-hint="woman smiling" />
-                <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+                <AvatarImage src={`https://placehold.co/100x100.png`} alt="User" data-ai-hint="woman smiling" />
+                <AvatarFallback>U</AvatarFallback>
               </Avatar>
               <Button size="icon" className="absolute bottom-0 right-0 rounded-full w-8 h-8 bg-primary/80 border-2 border-background">
                 <Camera className="w-4 h-4" />
               </Button>
             </div>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold">{user.displayName || "User"}</h1>
-              <p className="text-sm text-muted-foreground">{user.email}</p>
+              <h1 className="text-2xl font-bold">Demo User</h1>
+              <p className="text-sm text-muted-foreground">demo@example.com</p>
               <p className="text-sm text-muted-foreground">Skin Type: Combination</p>
             </div>
         </div>
@@ -79,10 +65,6 @@ export function UserProfile() {
                 </CardContent>
             </Card>
         </div>
-        <Button onClick={handleSignOut} variant="outline" className="w-full">
-            <LogOut className="mr-2"/>
-            Sign Out
-        </Button>
       </div>
     </div>
   );
