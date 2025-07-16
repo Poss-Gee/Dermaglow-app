@@ -7,37 +7,38 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { RefreshCcw, FlaskConical, CheckCircle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { useUserProfile } from '@/hooks/use-user-profile';
 
 const quizQuestions = [
   {
     question: "After washing your face with a gentle cleanser and patting it dry, how does your skin feel after 30 minutes (without applying any products)?",
     options: ["Tight, dry, or even scaly", "Smooth and comfortable", "Greasy in the T-zone (forehead, nose, chin) but fine elsewhere", "Oily and shiny all over", "Itchy, red, or irritated"],
-    types: ["dry", "normal", "combination", "oily", "sensitive"],
+    types: ["Dry", "Normal", "Combination", "Oily", "Sensitive"],
   },
   {
     question: "How does your skin typically look by midday?",
     options: ["Shows some flaky patches", "Looks balanced, not too shiny or dry", "Has a noticeable shine on the T-zone", "Looks shiny all over", "Can have red or irritated patches"],
-    types: ["dry", "normal", "combination", "oily", "sensitive"],
+    types: ["Dry", "Normal", "Combination", "Oily", "Sensitive"],
   },
   {
     question: "How would you describe your pore size?",
     options: ["Small and barely visible", "Visible but not large", "Larger and more visible in the T-zone", "Large and visible all over", "Can be any size, but often with redness"],
-    types: ["dry", "normal", "combination", "oily", "sensitive"],
+    types: ["Dry", "Normal", "Combination", "Oily", "Sensitive"],
   },
   {
     question: "How often do you experience breakouts or acne?",
     options: ["Rarely, if ever", "Occasionally, usually small pimples", "Frequently, but mainly in the T-zone", "Often and all over the face", "Breakouts or rashes can be frequent and easily triggered"],
-    types: ["dry", "normal", "combination", "oily", "sensitive"],
+    types: ["Dry", "Normal", "Combination", "Oily", "Sensitive"],
   },
 ];
 
 const skinTypeDescriptions: Record<string, { title: string; description: string }> = {
-    dry: { title: "Dry Skin", description: "Your skin produces less sebum than normal skin. As a result, it lacks the lipids it needs to retain moisture and build a protective shield against external influences." },
-    normal: { title: "Normal Skin", description: "Well-balanced skin. The T-zone (forehead, chin and nose) may be a bit oily, but overall sebum and moisture is balanced and the skin is neither too oily nor too dry." },
-    combination: { title: "Combination Skin", description: "Skin types vary in the T-zone and the cheeks. The T-zone can be oily, while the cheeks are more dry to normal." },
-    oily: { title: "Oily Skin", description: "Characterized by a heightened sebum production. This overproduction is known as seborrhea." },
-    sensitive: { title: "Sensitive Skin", description: "Sensitive skin is more prone to react to stimuli to which normal skin has no reaction. It is fragile skin, usually accompanied by feelings of discomfort, such as heat, tightness, redness or itching." },
-    unknown: { title: "Undetermined", description: "Your answers are varied. You might have characteristics of multiple skin types. Consider observing your skin for a few days or consulting a professional."}
+    Dry: { title: "Dry Skin", description: "Your skin produces less sebum than normal skin. As a result, it lacks the lipids it needs to retain moisture and build a protective shield against external influences." },
+    Normal: { title: "Normal Skin", description: "Well-balanced skin. The T-zone (forehead, chin and nose) may be a bit oily, but overall sebum and moisture is balanced and the skin is neither too oily nor too dry." },
+    Combination: { title: "Combination Skin", description: "Skin types vary in the T-zone and the cheeks. The T-zone can be oily, while the cheeks are more dry to normal." },
+    Oily: { title: "Oily Skin", description: "Characterized by a heightened sebum production. This overproduction is known as seborrhea." },
+    Sensitive: { title: "Sensitive Skin", description: "Sensitive skin is more prone to react to stimuli to which normal skin has no reaction. It is fragile skin, usually accompanied by feelings of discomfort, such as heat, tightness, redness or itching." },
+    Unknown: { title: "Undetermined", description: "Your answers are varied. You might have characteristics of multiple skin types. Consider observing your skin for a few days or consulting a professional."}
 };
 
 
@@ -45,6 +46,7 @@ export function SkinTypeQuiz() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [result, setResult] = useState<string | null>(null);
+  const { setSkinType } = useUserProfile();
 
   const handleAnswer = (type: string) => {
     setAnswers({ ...answers, [currentStep]: type });
@@ -72,15 +74,16 @@ export function SkinTypeQuiz() {
 
     const sortedResults = Object.entries(counts).sort((a, b) => b[1] - a[1]);
     
+    let finalResult = 'Unknown';
     if (sortedResults.length > 0) {
       if (sortedResults.length > 1 && sortedResults[0][1] === sortedResults[1][1]) {
-        setResult('unknown');
+        finalResult = 'Unknown';
       } else {
-        setResult(sortedResults[0][0]);
+        finalResult = sortedResults[0][0];
       }
-    } else {
-      setResult('unknown');
     }
+    setResult(finalResult);
+    setSkinType(finalResult);
   };
 
   const restartQuiz = () => {

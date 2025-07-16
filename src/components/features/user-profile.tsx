@@ -6,8 +6,21 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Camera, ChevronRight, Cog, Bell, Globe, Moon, Shield } from 'lucide-react';
+import { useUserProfile } from '@/hooks/use-user-profile';
+import { useEffect } from 'react';
 
 export function UserProfile() {
+  const { skinType, setSkinType } = useUserProfile();
+
+  // This is a placeholder for a more complex profile editing feature.
+  // For now, we'll just set a default skin type if none is present.
+  useEffect(() => {
+    if (!skinType) {
+        setSkinType("Combination");
+    }
+  }, [skinType, setSkinType]);
+
+
   return (
     <div className="flex flex-col text-foreground">
         <div className="flex items-center gap-4 mb-6">
@@ -23,7 +36,7 @@ export function UserProfile() {
             <div className="flex-1">
               <h1 className="text-2xl font-bold">Demo User</h1>
               <p className="text-sm text-muted-foreground">demo@example.com</p>
-              <p className="text-sm text-muted-foreground">Skin Type: Combination</p>
+              <p className="text-sm text-muted-foreground">Skin Type: {skinType || 'Not set'}</p>
             </div>
         </div>
         
