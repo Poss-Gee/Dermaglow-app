@@ -1,9 +1,11 @@
-import { ProductRecommendations } from "@/components/features/product-recommendations";
+import { Header } from "@/components/layout/header";
+import { ProductGrid } from "@/components/features/product-grid";
 
 export default function ProductsPage() {
     return (
-        <div className="p-4">
-            <ProductRecommendations />
+        <div className="bg-background">
+            <Header />
+            <ProductGrid />
         </div>
     );
 }
