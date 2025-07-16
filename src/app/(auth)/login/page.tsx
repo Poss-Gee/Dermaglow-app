@@ -28,6 +28,7 @@ export default function LoginPage() {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isFirebaseConfigured) return;
     try {
       await signIn(email, password);
       router.push("/");

@@ -29,6 +29,8 @@ export default function SignupPage() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isFirebaseConfigured) return;
+
     if (password !== confirmPassword) {
       toast({
         variant: "destructive",

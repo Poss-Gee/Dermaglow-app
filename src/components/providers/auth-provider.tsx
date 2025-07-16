@@ -8,7 +8,7 @@ import {
   signOut as firebaseSignOut,
   onAuthStateChanged
 } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, isFirebaseConfigured } from '@/lib/firebase';
 import { usePathname, useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -23,17 +23,14 @@ export interface AuthContextType {
   signOut: () => Promise<void>;
 }
 
-const unconfiguredAuthContext: AuthContextType = {
+export const AuthContext = createContext<AuthContextType>({
     user: null,
-    loading: false,
+    loading: true,
     isFirebaseConfigured: false,
     signUp: () => Promise.reject(new Error("Firebase not configured")),
     signIn: () => Promise.reject(new Error("Firebase not configured")),
     signOut: () => Promise.reject(new Error("Firebase not configured")),
-};
-
-
-export const AuthContext = createContext<AuthContextType>(unconfiguredAuthContext);
+});
 
 const publicRoutes = ['/login', '/signup'];
 
@@ -60,14 +57,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  const isFirebaseConfigured = useMemo(() => !!auth, []);
-
   useEffect(() => {
     if (!isFirebaseConfigured) {
       setAuthLoading(false);
       return;
     }
-    const unsubscribe = onAuthStateChanged(auth!, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setAuthLoading(false);
       
@@ -81,13 +76,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => unsubscribe();
-  }, [pathname, router, isFirebaseConfigured]);
+  }, [pathname, router]);
 
   const signUp = async (email: string, pass: string) => {
     if (!isFirebaseConfigured) throw new Error("Firebase not configured");
     setFormLoading(true);
     try {
-        return await createUserWithEmailAndPassword(auth!, email, pass);
+        return await createUserWithEmailAndPassword(auth, email, pass);
     } finally {
         setFormLoading(false);
     }
@@ -97,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
      if (!isFirebaseConfigured) throw new Error("Firebase not configured");
      setFormLoading(true);
      try {
-        return await signInWithEmailAndPassword(auth!, email, pass);
+        return await signInWithEmailAndPassword(auth, email, pass);
      } finally {
         setFormLoading(false);
      }
@@ -105,7 +100,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     if (!isFirebaseConfigured) throw new Error("Firebase not configured");
-    await firebaseSignOut(auth!);
+    await firebaseSignOut(auth);
+    setUser(null);
     router.push('/login');
   };
   
@@ -119,14 +115,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   
   if (!isFirebaseConfigured && !publicRoutes.includes(pathname)) {
-    return (
-        <AuthContext.Provider value={unconfiguredAuthContext}>
-            <NoFirebaseWarning />
-        </AuthContext.Provider>
-    );
+    return <NoFirebaseWarning />;
   }
 
-  if (authLoading || (!user && !publicRoutes.includes(pathname))) {
+  if (authLoading) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
