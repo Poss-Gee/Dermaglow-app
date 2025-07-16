@@ -15,6 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from "next/link";
+import { useScanHistory } from "@/hooks/use-scan-history";
 
 export function SkinAnalyzer() {
   const [file, setFile] = useState<File | null>(null);
@@ -26,6 +27,7 @@ export function SkinAnalyzer() {
   const [activeTab, setActiveTab] = useState("upload");
 
   const { toast } = useToast();
+  const { addScan } = useScanHistory();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -126,7 +128,7 @@ export function SkinAnalyzer() {
     });
 
   const handleSubmit = async () => {
-    if (!file || !skinType) {
+    if (!file || !skinType || !preview) {
       toast({
         variant: "destructive",
         title: "Missing information",
@@ -143,6 +145,18 @@ export function SkinAnalyzer() {
       const photoDataUri = await toBase64(file);
       const result = await analyzeSkin({ photoDataUri, skinType });
       setAnalysis(result);
+
+      // Add to scan history
+      if (result.issues.length > 0) {
+        addScan({
+          id: new Date().getTime(),
+          date: new Date().toISOString(),
+          mainIssue: result.issues[0],
+          confidence: result.confidenceLevels[0],
+          imagePreview: preview,
+          analysis: result
+        });
+      }
 
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "An unknown error occurred.";
