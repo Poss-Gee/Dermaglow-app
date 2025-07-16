@@ -16,13 +16,13 @@ const MessageSchema = z.object({
   content: z.string(),
 });
 
-export const ChatWithExpertInputSchema = z.object({
+const ChatWithExpertInputSchema = z.object({
   history: z.array(MessageSchema),
   newMessage: z.string().describe('The latest message from the user.'),
 });
 export type ChatWithExpertInput = z.infer<typeof ChatWithExpertInputSchema>;
 
-export const ChatWithExpertOutputSchema = z.string().describe("The AI's response to the user's message.");
+const ChatWithExpertOutputSchema = z.string().describe("The AI's response to the user's message.");
 export type ChatWithExpertOutput = z.infer<typeof ChatWithExpertOutputSchema>;
 
 export async function chatWithExpert(input: ChatWithExpertInput): Promise<ChatWithExpertOutput> {
