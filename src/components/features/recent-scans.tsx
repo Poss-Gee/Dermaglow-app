@@ -25,7 +25,7 @@ const recentScans = [
 export function RecentScans() {
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold">Recent Scans</h2>
+      <h2 className="text-xl font-bold">Track Your Progress</h2>
       <div className="space-y-3">
         {recentScans.map((scan, index) => (
           <Card key={index} className="bg-card">

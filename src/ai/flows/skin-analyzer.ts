@@ -23,7 +23,7 @@ export type AnalyzeSkinInput = z.infer<typeof AnalyzeSkinInputSchema>;
 const AnalyzeSkinOutputSchema = z.object({
   issues: z
     .array(z.string())
-    .describe('A list of potential skin issues identified in the photo.'),
+    .describe('A list of potential skin issues identified in the photo, such as acne, wrinkles, and dark spots.'),
   confidenceLevels: z
     .array(z.number())
     .describe('A list of confidence levels for each identified issue.'),
@@ -42,7 +42,7 @@ const prompt = ai.definePrompt({
   output: {schema: AnalyzeSkinOutputSchema},
   prompt: `You are an AI skincare assistant that can analyze a photo of skin and identify potential skin issues.
 
-  Analyze the following photo and provide a list of potential skin issues, a confidence level for each issue, and an overall assessment of the skin health.
+  Analyze the following photo and provide a list of potential skin issues (specifically look for acne, wrinkles, and dark spots), a confidence level for each issue, and an overall assessment of the skin health.
 
   Photo: {{media url=photoDataUri}}
   `,

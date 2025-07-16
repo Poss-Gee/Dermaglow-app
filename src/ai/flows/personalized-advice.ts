@@ -23,7 +23,7 @@ const PersonalizedAdviceInputSchema = z.object({
 export type PersonalizedAdviceInput = z.infer<typeof PersonalizedAdviceInputSchema>;
 
 const PersonalizedAdviceOutputSchema = z.object({
-  advice: z.string().describe('Personalized skincare advice based on the skin analysis.'),
+  advice: z.string().describe('Personalized skincare advice based on the skin analysis. This should include product suggestions and a tailored skincare routine.'),
 });
 export type PersonalizedAdviceOutput = z.infer<typeof PersonalizedAdviceOutputSchema>;
 
@@ -43,7 +43,7 @@ const prompt = ai.definePrompt({
   Skin Type: {{{skinType}}}
   Photo: {{media url=skinPhotoDataUri}}
 
-  Provide specific and actionable recommendations to address the identified skin issues.
+  Provide specific and actionable recommendations. Your advice should include both product suggestions and a detailed, tailored skincare routine (e.g., morning and night steps).
   `,
 });
 

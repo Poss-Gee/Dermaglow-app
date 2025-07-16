@@ -1,19 +1,19 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Activity } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 
 export function DailyTip() {
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold">Daily Tips</h2>
+      <h2 className="text-xl font-bold">Daily Skincare Tips</h2>
       <Card className="bg-card">
         <CardContent className="p-4 flex items-center gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-900/50">
-            <Activity className="h-6 w-6 text-blue-300" />
+            <Lightbulb className="h-6 w-6 text-blue-300" />
           </div>
           <div className="flex-1">
             <p className="font-semibold">Stay Hydrated</p>
             <p className="text-sm text-muted-foreground">
-              Drink at least 8 glasses of water daily for healthy, glowing skin.
+              Dermatologists recommend drinking at least 8 glasses of water daily for healthy, glowing skin.
             </p>
           </div>
         </CardContent>
