@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { BottomNav } from '@/components/layout/bottom-nav';
+import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'DermAssist AI',
@@ -14,15 +15,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
       </head>
-      <body className="antialiased">
-        <div className="relative flex min-h-screen w-full flex-col items-center bg-background">
+      <body className={cn("antialiased", "bg-background text-foreground")}>
+        <div className="relative flex min-h-screen w-full flex-col items-center">
           <div className="w-full max-w-md">
             <main className="pb-24">
               {children}

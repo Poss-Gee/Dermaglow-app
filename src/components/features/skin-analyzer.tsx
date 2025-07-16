@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { analyzeSkin, AnalyzeSkinOutput } from "@/ai/flows/skin-analyzer";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { UploadCloud, Bot, Stethoscope, HeartPulse, Sparkles, Loader2, AlertCircle, Camera, FileUp } from "lucide-react";
+import { UploadCloud, Bot, Stethoscope, HeartPulse, Sparkles, Loader2, AlertCircle, Camera, FileUp, RefreshCcw } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
@@ -23,50 +23,55 @@ export function SkinAnalyzer() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<AnalyzeSkinOutput | null>(null);
-  const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("upload");
 
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
 
   useEffect(() => {
-    const getCameraPermission = async () => {
-      // Only run if the user has selected the camera tab.
-      if (hasCameraPermission === null) return;
-      
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        setHasCameraPermission(true);
-
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings to use this feature.',
-        });
-      }
-    };
-
-    getCameraPermission();
-
     return () => {
-      if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-      }
+      stopCamera();
     };
-  }, [hasCameraPermission, toast]);
+  }, [stopCamera]);
+
+  const startCamera = useCallback(async () => {
+    try {
+      if (streamRef.current) {
+        stopCamera();
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+    } catch (err) {
+      console.error("Error accessing camera:", err);
+      toast({
+        variant: 'destructive',
+        title: 'Camera Access Denied',
+        description: 'Please enable camera permissions in your browser settings to use this feature.',
+      });
+    }
+  }, [toast, stopCamera]);
+
 
   const resetState = () => {
     setFile(null);
     setPreview(null);
     setAnalysis(null);
     setError(null);
-    setHasCameraPermission(null);
+    stopCamera();
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -99,19 +104,15 @@ export function SkinAnalyzer() {
       if (context) {
         context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
         const dataUri = canvas.toDataURL("image/jpeg");
-        setPreview(dataUri);
-
+        
         canvas.toBlob((blob) => {
           if (blob) {
             const capturedFile = new File([blob], "capture.jpg", { type: "image/jpeg" });
             setFile(capturedFile);
+            setPreview(dataUri); // Set preview here to ensure it's available
+            stopCamera();
           }
         }, "image/jpeg");
-        
-        if (videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
       }
     }
   };
@@ -155,238 +156,153 @@ export function SkinAnalyzer() {
       setLoading(false);
     }
   };
-  
-  const currentTab = preview ? 'preview' : 'input';
-  const showInputSection = !preview || (preview && analysis);
-  const showPreviewSection = preview && !analysis && !loading;
+
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    resetState();
+    if (value === "camera") {
+      startCamera();
+    }
+  };
+
+  if (loading) {
+    return (
+        <Card className="shadow-lg">
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Bot className="h-6 w-6" />Analyzing Your Skin...</CardTitle>
+            <CardDescription>Our AI is examining your photo. This might take a moment.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4 text-center">
+            <Loader2 className="h-16 w-16 animate-spin text-primary mx-auto" />
+            <p className="text-muted-foreground">Please wait...</p>
+            <Skeleton className="h-4 w-3/4 mx-auto" />
+            <Skeleton className="h-4 w-1/2 mx-auto" />
+        </CardContent>
+        </Card>
+    );
+  }
+
+  if (error) {
+    return (
+        <Card>
+            <CardContent className="p-4">
+                <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Analysis Failed</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+                </Alert>
+                <Button onClick={resetState} className="mt-4 w-full">
+                <RefreshCcw className="mr-2"/>Try Again
+                </Button>
+            </CardContent>
+        </Card>
+    );
+  }
+
+  if (analysis) {
+    return (
+        <Card className="shadow-lg">
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Stethoscope className="h-6 w-6 text-primary"/>Analysis Complete</CardTitle>
+            <CardDescription>Here's what our AI found about your skin.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+            <div className="space-y-4">
+            <h3 className="font-semibold flex items-center gap-2"><HeartPulse/>Identified Issues</h3>
+            <div className="space-y-2">
+                {analysis.issues.map((issue, index) => (
+                <div key={index}>
+                    <div className="flex justify-between text-sm font-medium mb-1">
+                    <span>{issue}</span>
+                    <span>{analysis.confidenceLevels[index]}%</span>
+                    </div>
+                    <Progress value={analysis.confidenceLevels[index]} className="h-2" />
+                </div>
+                ))}
+            </div>
+            </div>
+
+            <div className="space-y-2">
+            <h3 className="font-semibold flex items-center gap-2"><Sparkles/>Personalized Advice</h3>
+            <p className="text-sm text-muted-foreground whitespace-pre-wrap">{analysis.advice}</p>
+            </div>
+        </CardContent>
+        <CardFooter className="flex-col items-stretch gap-2">
+            <Button asChild>
+                <Link href="/products">Shop Recommended Products</Link>
+            </Button>
+            <Button onClick={resetState} variant="outline">
+                <RefreshCcw className="mr-2"/>Start New Scan
+            </Button>
+        </CardFooter>
+        </Card>
+    );
+  }
 
   return (
-    <div className="w-full">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">AI Skin Analyzer</h1>
-        <p className="mt-2 text-muted-foreground">Analyze your skin by using your camera or uploading a photo.</p>
-      </div>
-
-      <div className="grid gap-8">
-        { showInputSection &&
-            <div className="lg:col-span-2">
-                <Card className="h-full bg-card">
-                    <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><UploadCloud className="h-6 w-6" />Provide Your Photo</CardTitle>
-                    <CardDescription>Select your skin type and provide a photo for analysis.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                    <div className="space-y-2">
-                        <Label htmlFor="skin-type">Skin Type</Label>
-                        <Select value={skinType} onValueChange={setSkinType} required>
-                        <SelectTrigger id="skin-type" aria-label="Select skin type">
-                            <SelectValue placeholder="Select your skin type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="normal">Normal</SelectItem>
-                            <SelectItem value="oily">Oily</SelectItem>
-                            <SelectItem value="dry">Dry</SelectItem>
-                            <SelectItem value="combination">Combination</SelectItem>
-                            <SelectItem value="sensitive">Sensitive</SelectItem>
-                        </SelectContent>
-                        </Select>
-                        <Link href="/profile" className="text-xs text-muted-foreground hover:underline">Not sure? Take our skin type quiz.</Link>
-                    </div>
-
-                    <Tabs defaultValue="upload" className="w-full" onValueChange={(value) => {
-                        resetState();
-                        setHasCameraPermission(value === 'camera' ? false : null);
-                    }}>
-                        <TabsList className="grid w-full grid-cols-2">
-                        <TabsTrigger value="upload"><FileUp className="mr-2"/>Upload Photo</TabsTrigger>
-                        <TabsTrigger value="camera"><Camera className="mr-2"/>Use Camera</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="upload" className="pt-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="picture">Skin Photo</Label>
-                            <Input id="picture" type="file" accept="image/png, image/jpeg, image/webp" onChange={handleFileChange} />
-                        </div>
-                        </TabsContent>
-                        <TabsContent value="camera" className="pt-4">
-                        <div className="space-y-4">
-                             <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-black">
-                                <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                            </div>
-                            {hasCameraPermission === false && (
-                            <Alert variant="destructive">
-                                <AlertCircle className="h-4 w-4" />
-                                <AlertTitle>Camera Access Required</AlertTitle>
-                                <AlertDescription>Please allow camera access to use this feature.</AlertDescription>
-                            </Alert>
-                            )}
-                            <Button onClick={handleCapture} disabled={hasCameraPermission !== true} className="w-full">
-                                <Camera className="mr-2"/>Take Photo
-                            </Button>
-                        </div>
-                        </TabsContent>
-                    </Tabs>
-                    
-                    </CardContent>
-                    {!analysis && (
-                        <CardFooter>
-                            <Button onClick={handleSubmit} disabled={loading || !file || !skinType} className="w-full">
-                                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                                Analyze Skin
-                            </Button>
-                        </CardFooter>
-                    )}
-                </Card>
-            </div>
-        }
-
-        {showPreviewSection && (
-            <Card>
-                <CardHeader>
-                    <CardTitle>Image Preview</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg border">
-                        <Image src={preview!} alt="Skin preview" fill className="object-cover" />
-                    </div>
-                </CardContent>
-                <CardFooter className="flex-col gap-4">
-                     <Button onClick={handleSubmit} disabled={loading || !file || !skinType} className="w-full">
-                        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                        Analyze Skin
-                    </Button>
-                    <Button variant="outline" onClick={() => resetState()} className="w-full">
-                        Choose a different image
-                    </Button>
-                </CardFooter>
-            </Card>
-        )}
-
-
-        { (analysis || loading) && 
-            <div className="lg:col-span-3">
-            <Card className="h-full bg-card">
-                <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Bot className="h-6 w-6" />AI Analysis & Advice</CardTitle>
-                <CardDescription>Results from our AI will appear here.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                {loading && <AnalysisSkeleton />}
-                {error && (
-                    <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                )}
-                {!loading && !error && analysis && (
-                    <div className="space-y-8">
-                    <div className="space-y-4">
-                        <h3 className="text-xl font-semibold flex items-center gap-2"><Stethoscope className="h-5 w-5 text-primary" />Skin Analysis</h3>
-                        <div className="space-y-4 rounded-lg border bg-background p-4">
-                            <div className="flex items-center gap-4">
-                                <HeartPulse className="h-6 w-6 text-primary" />
-                                <div>
-                                    <p className="font-semibold">Overall Health</p>
-                                    <p className="text-muted-foreground">{analysis.overallHealth}</p>
-                                </div>
-                            </div>
-                             {preview && (
-                                <div className="mt-4">
-                                <p className="text-sm font-medium mb-2">Analyzed Image:</p>
-                                <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg border">
-                                    <Image src={preview} alt="Skin preview" fill className="object-cover" />
-                                </div>
-                                </div>
-                            )}
-                            <div className="space-y-2">
-                                <p className="font-semibold">Detected Issues:</p>
-                                {analysis.issues.length > 0 ? (
-                                    <ul className="space-y-3">
-                                    {analysis.issues.map((issue, index) => (
-                                        <li key={index} className="space-y-1">
-                                        <div className="flex justify-between text-sm">
-                                            <span className="font-medium">{issue}</span>
-                                            <span className="text-muted-foreground">{Math.round(analysis.confidenceLevels[index] * 100)}% confidence</span>
-                                        </div>
-                                        <Progress value={analysis.confidenceLevels[index] * 100} className="h-2" />
-                                        </li>
-                                    ))}
-                                    </ul>
-                                ) : (
-                                    <p className="text-sm text-muted-foreground">No specific issues detected. Your skin looks healthy!</p>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                    <div className="space-y-4">
-                        <h3 className="text-xl font-semibold flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" />Personalized Advice</h3>
-                        <div className="prose prose-sm max-w-none rounded-lg border bg-background p-4 text-foreground">
-                        <p>{analysis.advice}</p>
-                        </div>
-                    </div>
-                     <Button variant="outline" onClick={() => resetState()} className="w-full">
-                        Start a New Scan
-                    </Button>
-                    </div>
-                )}
-                {!loading && !analysis && !error && (
-                    <div className="text-center text-muted-foreground py-12">
-                        <Bot className="mx-auto h-12 w-12" />
-                        <p className="mt-4">Your personalized skincare report will be generated here.</p>
-                    </div>
-                )}
-                </CardContent>
-                <CardFooter>
-                    <p className="text-xs text-muted-foreground">Disclaimer: DermAssist AI provides suggestions and is not a substitute for professional medical advice. Consult a dermatologist for any serious concerns.</p>
-                </CardFooter>
-            </Card>
-            </div>
-        }
-      </div>
-    </div>
-  );
-}
-
-
-function AnalysisSkeleton() {
-    return (
-        <div className="space-y-8">
-            <div className="space-y-4">
-                <Skeleton className="h-7 w-48" />
-                <div className="space-y-4 rounded-lg border p-4">
-                    <div className="flex items-center gap-4">
-                        <Skeleton className="h-10 w-10 rounded-full" />
-                        <div className="space-y-2">
-                            <Skeleton className="h-4 w-24" />
-                            <Skeleton className="h-4 w-32" />
-                        </div>
-                    </div>
-                     <div className="mt-4">
-                        <Skeleton className="h-4 w-24 mb-2" />
-                        <Skeleton className="aspect-square w-full max-w-sm mx-auto rounded-lg"/>
-                    </div>
-                    <div className="space-y-3 pt-2">
-                        <Skeleton className="h-4 w-28" />
-                        {[...Array(3)].map((_, i) => (
-                            <div key={i} className="space-y-2">
-                                <div className="flex justify-between">
-                                    <Skeleton className="h-4 w-20" />
-                                    <Skeleton className="h-4 w-16" />
-                                </div>
-                                <Skeleton className="h-2 w-full" />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-            <div className="space-y-4">
-                <Skeleton className="h-7 w-56" />
-                <div className="space-y-2 rounded-lg border p-4">
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6" />
-                </div>
-            </div>
+    <Card className="shadow-lg">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          {!preview ? <UploadCloud className="h-6 w-6" /> : <Camera className="h-6 w-6" />}
+          {!preview ? "Upload Your Photo" : "Confirm Your Photo"}
+        </CardTitle>
+        <CardDescription>
+          {!preview ? "Select your skin type and provide a photo for analysis." : "Review your photo below and proceed with the analysis."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="space-y-2">
+            <Label htmlFor="skin-type">Skin Type</Label>
+            <Select value={skinType} onValueChange={setSkinType} required>
+            <SelectTrigger id="skin-type" aria-label="Select skin type">
+                <SelectValue placeholder="Select your skin type" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="normal">Normal</SelectItem>
+                <SelectItem value="oily">Oily</SelectItem>
+                <SelectItem value="dry">Dry</SelectItem>
+                <SelectItem value="combination">Combination</SelectItem>
+                <SelectItem value="sensitive">Sensitive</SelectItem>
+            </SelectContent>
+            </Select>
+            <Link href="/profile" className="text-xs text-muted-foreground hover:underline">Not sure? Take our skin type quiz.</Link>
         </div>
-    )
+
+        {!preview ? (
+            <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="upload"><FileUp className="mr-2"/>Upload</TabsTrigger>
+                <TabsTrigger value="camera"><Camera className="mr-2"/>Camera</TabsTrigger>
+            </TabsList>
+            <TabsContent value="upload" className="pt-4">
+                <Label htmlFor="picture">Skin Photo</Label>
+                <Input id="picture" type="file" accept="image/png, image/jpeg, image/webp" onChange={handleFileChange} />
+            </TabsContent>
+            <TabsContent value="camera" className="pt-4 space-y-4">
+                <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-muted">
+                    <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                </div>
+                <Button onClick={handleCapture} className="w-full">
+                    <Camera className="mr-2"/>Take Photo
+                </Button>
+            </TabsContent>
+            </Tabs>
+        ) : (
+          <div className="space-y-4">
+            <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg border">
+                <Image src={preview} alt="Skin preview" fill className="object-cover" />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={resetState} variant="outline" className="w-full">
+                <RefreshCcw className="mr-2" />Retake
+              </Button>
+              <Button onClick={handleSubmit} className="w-full" disabled={!file || !skinType}>
+                Analyze Skin
+              </Button>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
 }

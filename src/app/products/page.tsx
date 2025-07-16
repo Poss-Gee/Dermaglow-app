@@ -1,11 +1,11 @@
-import { Header } from "@/components/layout/header";
+import { PageHeader } from "@/components/layout/page-header";
 import { ProductGrid } from "@/components/features/product-grid";
 
 export default function ProductsPage() {
     return (
-        <div className="bg-background">
-            <Header />
+        <>
+            <PageHeader title="Products" showCart/>
             <ProductGrid />
-        </div>
+        </>
     );
 }

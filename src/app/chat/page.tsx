@@ -9,6 +9,7 @@ import { Bot, Loader2, Send, User } from "lucide-react";
 import { chatWithExpert, ChatWithExpertInput } from "@/ai/flows/chat-expert";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { PageHeader } from "@/components/layout/page-header";
 
 interface Message {
   role: "user" | "model";
@@ -39,15 +40,15 @@ export default function ChatPage() {
     if (!input.trim()) return;
 
     const userMessage: Message = { role: "user", content: input };
-    const newMessages = [...messages, userMessage];
-    setMessages(newMessages);
+    setMessages((prev) => [...prev, userMessage]);
+    
     const currentInput = input;
     setInput("");
     setLoading(true);
 
     try {
       const chatInput: ChatWithExpertInput = {
-        messages: messages, // Pass the history *before* the new message
+        messages: messages,
         newMessage: currentInput,
       };
       const response = await chatWithExpert(chatInput);
@@ -67,14 +68,11 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="p-4 h-[calc(100vh-12rem)] flex flex-col">
-      <Card className="flex-1 flex flex-col">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Bot /> Chat with an Expert
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex-1 flex flex-col gap-4 overflow-hidden">
+    <>
+    <PageHeader title="AI Expert Chat" />
+    <div className="p-4 h-[calc(100vh-8rem-5rem)] flex flex-col">
+      <Card className="flex-1 flex flex-col shadow-lg">
+        <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-hidden">
           <ScrollArea className="flex-1 pr-4" ref={scrollAreaRef}>
             <div className="space-y-6">
               {messages.length === 0 && (
@@ -102,7 +100,7 @@ export default function ChatPage() {
                         : "bg-muted"
                     }`}
                   >
-                    <p className="text-sm">{message.content}</p>
+                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                   </div>
                    {message.role === "user" && (
                      <Avatar className="h-8 w-8">
@@ -123,7 +121,7 @@ export default function ChatPage() {
               )}
             </div>
           </ScrollArea>
-          <div className="flex items-center gap-2 pt-4">
+          <div className="flex items-center gap-2 pt-4 border-t">
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -140,5 +138,6 @@ export default function ChatPage() {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 }

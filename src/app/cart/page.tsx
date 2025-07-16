@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCart } from "@/hooks/use-cart";
@@ -8,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MinusCircle, PlusCircle, Trash2, XCircle } from "lucide-react";
-import { Header } from "@/components/layout/header";
+import { PageHeader } from "@/components/layout/page-header";
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, clearCart } = useCart();
@@ -17,13 +16,10 @@ export default function CartPage() {
 
   return (
     <>
-      <Header />
+      <PageHeader title="Shopping Cart" />
       <div className="p-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Shopping Cart</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <Card className="shadow-lg">
+          <CardContent className="p-4">
             {cart.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-muted-foreground mb-4">Your cart is empty.</p>
@@ -93,7 +89,7 @@ export default function CartPage() {
                     ))}
                   </TableBody>
                 </Table>
-                 <div className="flex justify-end">
+                 <div className="flex justify-end pt-4">
                     <Button variant="outline" size="sm" onClick={clearCart}>
                         <XCircle className="mr-2"/>
                         Clear Cart
@@ -103,12 +99,12 @@ export default function CartPage() {
             )}
           </CardContent>
           {cart.length > 0 && (
-            <CardFooter className="flex flex-col items-stretch gap-4">
+            <CardFooter className="flex flex-col items-stretch gap-4 pt-4 border-t">
                <div className="flex justify-between font-bold text-lg">
                     <span>Subtotal</span>
                     <span>${subtotal.toFixed(2)}</span>
                 </div>
-              <Button className="w-full">Proceed to Checkout</Button>
+              <Button size="lg" className="w-full">Proceed to Checkout</Button>
             </CardFooter>
           )}
         </Card>

@@ -1,9 +1,14 @@
-import { UserProfile } from "@/components/features/user-profile";
+import { PageHeader } from "@/components/layout/page-header";
+import { SkinTypeQuiz } from "@/components/features/skin-type-quiz";
+
 
 export default function ProfilePage() {
   return (
-    <div className="bg-background">
-      <UserProfile />
-    </div>
+    <>
+      <PageHeader title="Skin Type Quiz" />
+      <div className="p-4">
+        <SkinTypeQuiz />
+      </div>
+    </>
   );
 }

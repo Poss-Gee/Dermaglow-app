@@ -1,0 +1,56 @@
+"use client";
+
+import Link from "next/link";
+import { Bell, ShoppingCart } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useCart } from "@/hooks/use-cart";
+import { Logo } from "../icons/logo";
+
+interface PageHeaderProps {
+  title: string;
+  subtitle?: string;
+  showCart?: boolean;
+}
+
+export function PageHeader({ title, subtitle, showCart = false }: PageHeaderProps) {
+  const { cart } = useCart();
+  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <header className="sticky top-0 z-40 w-full bg-background/80 pb-4 pt-6 backdrop-blur-sm">
+      <div className="container mx-auto flex max-w-md items-center justify-between px-4">
+        <div className="flex items-center gap-3">
+            {/* <Logo className="h-8 w-8 text-primary" /> */}
+            <div>
+                <h1 className="text-2xl font-bold text-foreground">{title}</h1>
+                {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+            </div>
+        </div>
+        <div className="flex items-center gap-1">
+          {showCart && (
+            <div className="relative">
+              <Button variant="ghost" size="icon" asChild>
+                <Link href="/cart">
+                  <ShoppingCart className="h-5 w-5" />
+                  <span className="sr-only">Cart</span>
+                </Link>
+              </Button>
+              {itemCount > 0 && (
+                <div className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
+                  {itemCount}
+                </div>
+              )}
+            </div>
+          )}
+          <div className="relative">
+            <Button variant="ghost" size="icon">
+              <Bell className="h-5 w-5" />
+              <span className="sr-only">Notifications</span>
+            </Button>
+             <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-500"/>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -25,10 +25,10 @@ const recentScans = [
 export function RecentScans() {
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold">Track Your Progress</h2>
+      <h2 className="text-xl font-bold px-1">Track Your Progress</h2>
       <div className="space-y-3">
         {recentScans.map((scan, index) => (
-          <Card key={index} className="bg-card">
+          <Card key={index} className="bg-card shadow-lg">
             <CardContent className="p-3 flex items-center gap-4">
               <div className="relative aspect-square w-16 h-16 overflow-hidden rounded-md">
                 <Image

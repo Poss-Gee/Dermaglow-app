@@ -69,15 +69,14 @@ export function ProductGrid() {
 
   return (
     <div className="w-full">
-        <div className="bg-gradient-to-b from-purple-500 to-purple-800 p-4 rounded-b-3xl mb-8">
-            <h1 className="text-3xl font-bold text-white">Products</h1>
-            <p className="text-purple-200 mb-4">Recommended for you</p>
+        <div className="p-4 space-y-4">
+            <p className="text-muted-foreground">Recommended for you</p>
             <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <Input
                     type="search"
                     placeholder="Search products..."
-                    className="w-full pl-10 bg-white/20 text-white placeholder:text-gray-300 border-0 focus-visible:ring-white"
+                    className="w-full pl-10 bg-card focus-visible:ring-primary"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -86,7 +85,7 @@ export function ProductGrid() {
       
       <div className="px-4 grid grid-cols-2 gap-4">
         {filteredProducts.map((product) => (
-          <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-sm">
+          <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border">
             <div className="relative">
               <Image
                 src={product.image}
@@ -112,13 +111,13 @@ export function ProductGrid() {
                 <span className="text-muted-foreground">({product.reviews})</span>
               </div>
               <div className="flex items-baseline gap-2 mb-2">
-                <p className="text-lg font-bold">${product.price.toFixed(2)}</p>
+                <p className="text-lg font-bold text-primary">${product.price.toFixed(2)}</p>
                 {product.oldPrice && (
                   <p className="text-sm text-muted-foreground line-through">${product.oldPrice.toFixed(2)}</p>
                 )}
               </div>
               <Button 
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white" 
+                className="w-full" 
                 onClick={() => addToCart({
                     id: product.id,
                     name: product.name,
