@@ -10,9 +10,15 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase
-const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const auth: Auth = getAuth(app);
-const isFirebaseConfigured = !!firebaseConfig.apiKey;
+export const isFirebaseConfigured = !!firebaseConfig.apiKey;
 
-export { app, auth, isFirebaseConfigured };
+function getFirebaseApp(): FirebaseApp {
+  if (!isFirebaseConfigured) {
+    throw new Error("Firebase is not configured. Please add your credentials to .env.local");
+  }
+  return !getApps().length ? initializeApp(firebaseConfig) : getApp();
+}
+
+export function getFirebaseAuth(): Auth {
+    return getAuth(getFirebaseApp());
+}
