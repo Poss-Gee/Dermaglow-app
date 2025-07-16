@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { analyzeSkin, AnalyzeSkinOutput } from "@/ai/flows/skin-analyzer";
-import { getPersonalizedAdvice, PersonalizedAdviceOutput } from "@/ai/flows/personalized-advice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -24,7 +23,6 @@ export function SkinAnalyzer() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<AnalyzeSkinOutput | null>(null);
-  const [advice, setAdvice] = useState<PersonalizedAdviceOutput | null>(null);
   const { toast } = useToast();
 
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -67,8 +65,8 @@ export function SkinAnalyzer() {
     setFile(null);
     setPreview(null);
     setAnalysis(null);
-    setAdvice(null);
     setError(null);
+    setHasCameraPermission(null);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -139,19 +137,11 @@ export function SkinAnalyzer() {
     setLoading(true);
     setError(null);
     setAnalysis(null);
-    setAdvice(null);
 
     try {
       const photoDataUri = await toBase64(file);
-      const skinAnalysisResult = await analyzeSkin({ photoDataUri });
-      setAnalysis(skinAnalysisResult);
-
-      const personalizedAdviceResult = await getPersonalizedAdvice({
-        skinPhotoDataUri: photoDataUri,
-        skinAnalysis: JSON.stringify(skinAnalysisResult),
-        skinType: skinType,
-      });
-      setAdvice(personalizedAdviceResult);
+      const result = await analyzeSkin({ photoDataUri, skinType });
+      setAnalysis(result);
 
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "An unknown error occurred.";
@@ -167,6 +157,8 @@ export function SkinAnalyzer() {
   };
   
   const currentTab = preview ? 'preview' : 'input';
+  const showInputSection = !preview || (preview && analysis);
+  const showPreviewSection = preview && !analysis && !loading;
 
   return (
     <div className="w-full">
@@ -176,7 +168,7 @@ export function SkinAnalyzer() {
       </div>
 
       <div className="grid gap-8">
-        { (currentTab === 'input' || (preview && analysis)) &&
+        { showInputSection &&
             <div className="lg:col-span-2">
                 <Card className="h-full bg-card">
                     <CardHeader>
@@ -217,7 +209,7 @@ export function SkinAnalyzer() {
                         </TabsContent>
                         <TabsContent value="camera" className="pt-4">
                         <div className="space-y-4">
-                            <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-black">
+                             <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-black">
                                 <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
                             </div>
                             {hasCameraPermission === false && (
@@ -227,7 +219,7 @@ export function SkinAnalyzer() {
                                 <AlertDescription>Please allow camera access to use this feature.</AlertDescription>
                             </Alert>
                             )}
-                            <Button onClick={handleCapture} disabled={!hasCameraPermission} className="w-full">
+                            <Button onClick={handleCapture} disabled={hasCameraPermission !== true} className="w-full">
                                 <Camera className="mr-2"/>Take Photo
                             </Button>
                         </div>
@@ -235,24 +227,26 @@ export function SkinAnalyzer() {
                     </Tabs>
                     
                     </CardContent>
-                    <CardFooter>
-                    <Button onClick={handleSubmit} disabled={loading || !file || !skinType} className="w-full">
-                        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                        Analyze Skin
-                    </Button>
-                    </CardFooter>
+                    {!analysis && (
+                        <CardFooter>
+                            <Button onClick={handleSubmit} disabled={loading || !file || !skinType} className="w-full">
+                                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                                Analyze Skin
+                            </Button>
+                        </CardFooter>
+                    )}
                 </Card>
             </div>
         }
 
-        {preview && !analysis && !loading && (
+        {showPreviewSection && (
             <Card>
                 <CardHeader>
                     <CardTitle>Image Preview</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg border">
-                        <Image src={preview} alt="Skin preview" fill className="object-cover" />
+                        <Image src={preview!} alt="Skin preview" fill className="object-cover" />
                     </div>
                 </CardContent>
                 <CardFooter className="flex-col gap-4">
@@ -284,7 +278,7 @@ export function SkinAnalyzer() {
                     <AlertDescription>{error}</AlertDescription>
                     </Alert>
                 )}
-                {!loading && !error && analysis && advice && (
+                {!loading && !error && analysis && (
                     <div className="space-y-8">
                     <div className="space-y-4">
                         <h3 className="text-xl font-semibold flex items-center gap-2"><Stethoscope className="h-5 w-5 text-primary" />Skin Analysis</h3>
@@ -327,7 +321,7 @@ export function SkinAnalyzer() {
                     <div className="space-y-4">
                         <h3 className="text-xl font-semibold flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" />Personalized Advice</h3>
                         <div className="prose prose-sm max-w-none rounded-lg border bg-background p-4 text-foreground">
-                        <p>{advice.advice}</p>
+                        <p>{analysis.advice}</p>
                         </div>
                     </div>
                      <Button variant="outline" onClick={() => resetState()} className="w-full">

@@ -17,6 +17,7 @@ const AnalyzeSkinInputSchema = z.object({
     .describe(
       "A photo of skin, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
+  skinType: z.string().describe('The user specified skin type.'),
 });
 export type AnalyzeSkinInput = z.infer<typeof AnalyzeSkinInputSchema>;
 
@@ -28,6 +29,7 @@ const AnalyzeSkinOutputSchema = z.object({
     .array(z.number())
     .describe('A list of confidence levels for each identified issue.'),
   overallHealth: z.string().describe('An overall assessment of the skin health.'),
+  advice: z.string().describe('Personalized skincare advice based on the skin analysis. This should include product suggestions and a tailored skincare routine.'),
 });
 
 export type AnalyzeSkinOutput = z.infer<typeof AnalyzeSkinOutputSchema>;
@@ -40,11 +42,14 @@ const prompt = ai.definePrompt({
   name: 'analyzeSkinPrompt',
   input: {schema: AnalyzeSkinInputSchema},
   output: {schema: AnalyzeSkinOutputSchema},
-  prompt: `You are an AI skincare assistant that can analyze a photo of skin and identify potential skin issues.
+  prompt: `You are an AI skincare assistant. Your task is to analyze a user's skin from a photo and their self-reported skin type to provide a comprehensive analysis and personalized advice.
 
-  Analyze the following photo and provide a list of potential skin issues (specifically look for acne, wrinkles, and dark spots), a confidence level for each issue, and an overall assessment of the skin health.
+  1.  **Analyze the Photo:** Identify potential skin issues. Specifically look for acne, wrinkles, and dark spots. For each issue, provide a confidence level.
+  2.  **Assess Overall Health:** Give a brief, overall assessment of the skin's health.
+  3.  **Provide Personalized Advice:** Based on the analysis and the user's skin type, provide tailored skincare advice. This advice must include specific product suggestions and a detailed, tailored skincare routine (e.g., morning and night steps).
 
-  Photo: {{media url=photoDataUri}}
+  User's Skin Type: {{{skinType}}}
+  Photo for Analysis: {{media url=photoDataUri}}
   `,
 });
 
