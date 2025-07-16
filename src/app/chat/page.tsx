@@ -41,13 +41,14 @@ export default function ChatPage() {
     const userMessage: Message = { role: "user", content: input };
     const newMessages = [...messages, userMessage];
     setMessages(newMessages);
+    const currentInput = input;
     setInput("");
     setLoading(true);
 
     try {
       const chatInput: ChatWithExpertInput = {
         messages: messages, // Pass the history *before* the new message
-        newMessage: input,
+        newMessage: currentInput,
       };
       const response = await chatWithExpert(chatInput);
       const modelMessage: Message = { role: "model", content: response };
