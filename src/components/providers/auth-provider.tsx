@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useState, useEffect, ReactNode, useMemo } from 'react';
+import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { 
   User, 
   createUserWithEmailAndPassword, 
@@ -13,7 +13,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
-import type { Auth } from 'firebase/auth';
 
 export interface AuthContextType {
   user: User | null;
