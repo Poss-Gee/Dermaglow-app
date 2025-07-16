@@ -17,7 +17,7 @@ const MessageSchema = z.object({
 });
 
 const ChatWithExpertInputSchema = z.object({
-  history: z.array(MessageSchema),
+  messages: z.array(MessageSchema),
   newMessage: z.string().describe('The latest message from the user.'),
 });
 export type ChatWithExpertInput = z.infer<typeof ChatWithExpertInputSchema>;
@@ -42,7 +42,7 @@ const prompt = ai.definePrompt({
 - IMPORTANT: Always include a disclaimer that you are an AI assistant and not a medical professional, and that the user should consult a dermatologist for serious concerns. Do this subtly, perhaps at the end of a detailed response.`,
   prompt: `
     Chat History:
-    {{#each history}}
+    {{#each messages}}
       {{this.role}}: {{this.content}}
     {{/each}}
     

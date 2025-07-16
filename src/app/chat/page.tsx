@@ -39,13 +39,14 @@ export default function ChatPage() {
     if (!input.trim()) return;
 
     const userMessage: Message = { role: "user", content: input };
-    setMessages((prev) => [...prev, userMessage]);
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
     setInput("");
     setLoading(true);
 
     try {
       const chatInput: ChatWithExpertInput = {
-        history: messages,
+        messages: messages, // Pass the history *before* the new message
         newMessage: input,
       };
       const response = await chatWithExpert(chatInput);
