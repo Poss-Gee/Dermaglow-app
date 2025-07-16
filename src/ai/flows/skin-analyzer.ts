@@ -22,6 +22,7 @@ const AnalyzeSkinInputSchema = z.object({
 export type AnalyzeSkinInput = z.infer<typeof AnalyzeSkinInputSchema>;
 
 const AnalyzeSkinOutputSchema = z.object({
+  isSkin: z.boolean().describe("Whether or not the image appears to be of human skin."),
   issues: z
     .array(z.string())
     .describe('A list of potential skin issues identified in the photo, such as acne, wrinkles, and dark spots.'),
@@ -43,8 +44,10 @@ const prompt = ai.definePrompt({
   input: {schema: AnalyzeSkinInputSchema},
   output: {schema: AnalyzeSkinOutputSchema},
   prompt: `You are an AI skincare assistant. Your task is to analyze a user's skin from a photo and their self-reported skin type to provide a comprehensive analysis and personalized advice.
+  
+  0. **VALIDATION:** First, examine the photo to determine if it is a picture of human skin. If it is not, set 'isSkin' to false and do not proceed with the analysis; the other fields can be empty.
 
-  1.  **Analyze the Photo:** Identify potential skin issues. Specifically look for acne, wrinkles, and dark spots. For each issue, provide a confidence level.
+  1.  **Analyze the Photo:** If the image is valid, identify potential skin issues. Specifically look for acne, wrinkles, and dark spots. For each issue, provide a confidence level.
   2.  **Assess Overall Health:** Give a brief, overall assessment of the skin's health.
   3.  **Provide Personalized Advice:** Based on the analysis and the user's skin type, provide tailored skincare advice. This advice must include specific product suggestions and a detailed, tailored skincare routine (e.g., morning and night steps).
 

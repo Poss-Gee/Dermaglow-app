@@ -144,6 +144,13 @@ export function SkinAnalyzer() {
     try {
       const photoDataUri = await toBase64(file);
       const result = await analyzeSkin({ photoDataUri, skinType });
+      
+      if (!result.isSkin) {
+        setError("Invalid image. Please upload a clear photo of human skin for analysis.");
+        setLoading(false);
+        return;
+      }
+
       setAnalysis(result);
 
       // Add to scan history
