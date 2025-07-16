@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "@/hooks/use-toast";
 
 export interface CartItem {
     id: number;
@@ -25,7 +25,6 @@ export const useCart = create<CartState>()(
     (set, get) => ({
       cart: [],
       addToCart: (item) => {
-        const { toast } = useToast.getState();
         const existingItem = get().cart.find((cartItem) => cartItem.id === item.id);
 
         if (existingItem) {
@@ -43,11 +42,10 @@ export const useCart = create<CartState>()(
         }
       },
       removeFromCart: (itemId) => {
-         const { toast } = useToast.getState();
+         toast({ title: "Item removed from cart", variant: 'destructive' });
          set((state) => ({
             cart: state.cart.filter((item) => item.id !== itemId),
          }));
-         toast({ title: "Item removed from cart", variant: 'destructive' });
       },
       updateQuantity: (itemId, quantity) => {
         if (quantity < 1) {
