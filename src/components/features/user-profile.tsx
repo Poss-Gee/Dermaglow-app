@@ -41,7 +41,15 @@ export function UserProfile() {
               </Button>
             </div>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold">Demo User</h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold">Demo User</h1>
+                <Button asChild variant="ghost" size="icon" className="text-muted-foreground">
+                  <Link href="/profile/edit">
+                      <Edit className="h-4 w-4" />
+                      <span className="sr-only">Edit Profile</span>
+                  </Link>
+                </Button>
+              </div>
               <p className="text-sm text-muted-foreground">demo@example.com</p>
               <p className="text-sm text-muted-foreground">Skin Type: {skinType || 'Not set'}</p>
             </div>
