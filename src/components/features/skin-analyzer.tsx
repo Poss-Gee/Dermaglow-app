@@ -45,34 +45,40 @@ export function SkinAnalyzer() {
 
   const startCamera = useCallback(async (mode: 'user' | 'environment') => {
     try {
-      if (streamRef.current) {
-        stopCamera();
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode } });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
+        if (streamRef.current) {
+            stopCamera();
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: mode } } });
+        streamRef.current = stream;
+        if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+        }
+        setFacingMode(mode);
     } catch (err) {
-      console.error("Error accessing camera:", err);
-      toast({
-        variant: 'destructive',
-        title: 'Camera Access Denied',
-        description: 'Please enable camera permissions or try a different camera.',
-      });
-      // Fallback to the other camera if one fails
-      if (mode === 'environment') {
-        setFacingMode('user');
-      }
+        console.warn(`Failed to get exact camera mode: ${mode}. Trying alternate.`);
+        try {
+            const alternateMode = mode === 'user' ? 'environment' : 'user';
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: alternateMode } } });
+            streamRef.current = stream;
+            if (videoRef.current) {
+                videoRef.current.srcObject = stream;
+            }
+            setFacingMode(alternateMode);
+        } catch (finalErr) {
+            console.error("Error accessing any camera:", finalErr);
+            toast({
+                variant: 'destructive',
+                title: 'Camera Access Denied',
+                description: 'Could not access any camera. Please check permissions.',
+            });
+        }
     }
   }, [toast, stopCamera]);
   
   const handleCameraSwitch = () => {
-    setFacingMode(prevMode => {
-        const newMode = prevMode === 'user' ? 'environment' : 'user';
-        startCamera(newMode);
-        return newMode;
-    });
+    const newMode = facingMode === 'user' ? 'environment' : 'user';
+    startCamera(newMode);
   };
 
   useEffect(() => {
@@ -345,5 +351,3 @@ export function SkinAnalyzer() {
     </Card>
   );
 }
-
-    
