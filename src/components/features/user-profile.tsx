@@ -42,12 +42,12 @@ export function UserProfile() {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold">{name}</h1>
-                 <Link href="/profile/edit" asChild>
-                    <Button variant="ghost" size="icon" className="text-muted-foreground">
+                 <Button asChild variant="ghost" size="icon" className="text-muted-foreground">
+                    <Link href="/profile/edit">
                         <Edit className="h-4 w-4" />
                         <span className="sr-only">Edit Profile</span>
-                    </Button>
-                </Link>
+                    </Link>
+                </Button>
               </div>
               <p className="text-sm text-muted-foreground">{email}</p>
               <p className="text-sm text-muted-foreground">Skin Type: {skinType || 'Not set'}</p>
