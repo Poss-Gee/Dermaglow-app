@@ -15,7 +15,7 @@ import { useRouter } from "next/navigation";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera } from "lucide-react";
-import React from "react";
+import React, { useEffect } from "react";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -30,13 +30,18 @@ export default function EditProfilePage() {
   const { profile, setProfileImage, setProfile } = useUserProfile();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  const { control, handleSubmit, formState: { errors } } = useForm<ProfileFormValues>({
+  const { control, handleSubmit, reset, formState: { errors } } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       name: profile.name,
       email: profile.email,
     },
   });
+
+  useEffect(() => {
+    reset(profile);
+  }, [profile, reset]);
+
 
   const onSubmit = (data: ProfileFormValues) => {
     setProfile(data);
@@ -124,7 +129,7 @@ export default function EditProfilePage() {
               <Button type="submit">Save Changes</Button>
             </CardFooter>
           </form>
-        </Card>
+        </card>
       </div>
     </>
   );

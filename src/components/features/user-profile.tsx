@@ -13,9 +13,11 @@ import Link from 'next/link';
 import { useScanHistory } from '@/hooks/use-scan-history';
 import { useOrderHistory } from '@/hooks/use-order-history';
 import { useTheme } from 'next-themes';
+import { useRouter } from 'next/navigation';
 
 export function UserProfile() {
-  const { profile, setSkinType } = useUserProfile();
+  const router = useRouter();
+  const { profile } = useUserProfile();
   const { name, email, skinType, profileImage } = profile;
   const { scans } = useScanHistory();
   const { orders } = useOrderHistory();
@@ -26,13 +28,6 @@ export function UserProfile() {
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  useEffect(() => {
-    if (!skinType) {
-        setSkinType("Combination");
-    }
-  }, [skinType, setSkinType]);
-
 
   return (
     <div className="flex flex-col text-foreground">
@@ -46,10 +41,15 @@ export function UserProfile() {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold">{name}</h1>
-                 <Link href="/profile/edit" className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-10 w-10 text-muted-foreground">
+                 <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="text-muted-foreground"
+                    onClick={() => router.push('/profile/edit')}
+                  >
                     <Edit className="h-4 w-4" />
                     <span className="sr-only">Edit Profile</span>
-                 </Link>
+                 </Button>
               </div>
               <p className="text-sm text-muted-foreground">{email}</p>
               <p className="text-sm text-muted-foreground">Skin Type: {skinType || 'Not set'}</p>

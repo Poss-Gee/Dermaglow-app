@@ -13,7 +13,7 @@ interface ProfileData {
 
 interface UserProfileState {
     profile: ProfileData;
-    setProfile: (data: Partial<ProfileData>) => void;
+    setProfile: (data: Partial<Omit<ProfileData, 'skinType' | 'profileImage'>>) => void;
     setProfileImage: (image: string) => void;
     setSkinType: (skinType: string) => void;
 }
@@ -24,7 +24,7 @@ export const useUserProfile = create<UserProfileState>()(
       profile: {
         name: "Demo User",
         email: "demo@example.com",
-        skinType: null,
+        skinType: "Normal",
         profileImage: null,
       },
       setProfile: (data) => set((state) => ({ profile: { ...state.profile, ...data } })),
