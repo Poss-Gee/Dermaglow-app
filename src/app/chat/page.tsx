@@ -41,7 +41,6 @@ export default function ChatPage() {
     if (!input.trim()) return;
 
     const userMessage: Message = { role: "user", content: input };
-    // Optimistically update the UI with the user's message
     const newMessages = [...messages, userMessage];
     setMessages(newMessages);
     
@@ -49,7 +48,6 @@ export default function ChatPage() {
     setLoading(true);
 
     try {
-      // Pass the *new* message list to the AI
       const chatInput: ChatWithExpertInput = {
         messages: newMessages,
       };
@@ -62,8 +60,7 @@ export default function ChatPage() {
         title: "Oh no! Something went wrong.",
         description: "There was an issue with the AI chat. Please try again.",
       });
-      // On error, revert to the state before the user's message was sent
-      setMessages(messages);
+      setMessages(messages); // Revert on error
     } finally {
       setLoading(false);
     }
@@ -73,8 +70,8 @@ export default function ChatPage() {
     <>
     <PageHeader title="AI Expert Chat" />
     <div className="p-4 h-[calc(100vh-8rem-5rem)] flex flex-col">
-      <Card className="flex-1 flex flex-col shadow-lg">
-        <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-hidden">
+      <Card className="flex-1 flex flex-col shadow-lg overflow-hidden">
+        <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-y-auto">
           <ScrollArea className="flex-1 pr-4" ref={scrollAreaRef}>
             <div className="space-y-6">
               {messages.length === 0 && (
@@ -123,7 +120,7 @@ export default function ChatPage() {
               )}
             </div>
           </ScrollArea>
-          <div className="flex items-center gap-2 pt-4 border-t">
+          <div className="flex items-center gap-2 pt-4 border-t mt-auto">
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
