@@ -33,7 +33,7 @@ const prompt = ai.definePrompt({
   name: 'chatWithExpertPrompt',
   input: {schema: ChatWithExpertInputSchema},
   output: {schema: ChatWithExpertOutputSchema},
-  prompt: (input) => [
+  messages: [
     {
       role: 'system',
       content: `You are a friendly and knowledgeable AI Skincare Expert. Your goal is to provide personalized, helpful, and safe skincare advice.
@@ -44,10 +44,10 @@ const prompt = ai.definePrompt({
 - If you suggest products, explain why they are suitable.
 - IMPORTANT: Always include a disclaimer that you are an AI assistant and not a medical professional, and that the user should consult a dermatologist for serious concerns. Do this subtly, perhaps at the end of a detailed response.`,
     },
-    ...input.messages.map((msg) => ({role: msg.role, content: msg.content})),
+    ...('{{messages}}' as any), // This will be replaced by the history
     {
       role: 'user',
-      content: input.newMessage,
+      content: '{{newMessage}}',
     },
   ],
 });
