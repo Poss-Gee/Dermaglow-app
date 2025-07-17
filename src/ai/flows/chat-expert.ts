@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {Message, prompt} from 'genkit/experimental/ai';
 
 const MessageSchema = z.object({
   role: z.enum(['user', 'model']),
@@ -37,21 +36,22 @@ const chatWithExpertFlow = ai.defineFlow(
     outputSchema: ChatWithExpertOutputSchema,
   },
   async ({messages, newMessage}) => {
-    const history: Message[] = messages.map(msg => ({
+
+    const history = messages.map(msg => ({
       role: msg.role,
       content: [{text: msg.content}],
     }));
 
-    const response = await prompt({
+    const response = await ai.generate({
+      prompt: newMessage,
+      history,
       system: `You are a friendly and knowledgeable AI Skincare Expert. Your goal is to provide personalized, helpful, and safe skincare advice.
 
 - Be conversational and empathetic.
 - Ask clarifying questions if the user's query is vague.
 - Provide clear, actionable advice.
 - If you suggest products, explain why they are suitable.
-- IMPORTANT: Always include a disclaimer that you are an AI assistant and not a medical professional, and that the user should consult a dermatologist for serious concerns. Do this subtly, perhaps at the end of a detailed response.`,
-      history,
-      prompt: newMessage,
+- IMPORTANT: Always include a disclaimer that you are an AI assistant and not a medical professional, and that the user should consult a dermatologist for serious concerns. Do this subtly, perhaps at the end of a detailed response.`
     });
 
     return response.text;
