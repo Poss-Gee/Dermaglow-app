@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { UploadCloud, Bot, Stethoscope, HeartPulse, Sparkles, Loader2, AlertCircle, Camera, FileUp, RefreshCcw } from "lucide-react";
+import { UploadCloud, Bot, Stethoscope, HeartPulse, Sparkles, Loader2, AlertCircle, Camera, FileUp, RefreshCcw, RefreshCw } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
@@ -25,6 +26,7 @@ export function SkinAnalyzer() {
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<AnalyzeSkinOutput | null>(null);
   const [activeTab, setActiveTab] = useState("upload");
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
 
   const { toast } = useToast();
   const { addScan } = useScanHistory();
@@ -41,18 +43,12 @@ export function SkinAnalyzer() {
     }
   }, []);
 
-  useEffect(() => {
-    return () => {
-      stopCamera();
-    };
-  }, [stopCamera]);
-
-  const startCamera = useCallback(async () => {
+  const startCamera = useCallback(async (mode: 'user' | 'environment') => {
     try {
       if (streamRef.current) {
         stopCamera();
       }
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode } });
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -62,10 +58,28 @@ export function SkinAnalyzer() {
       toast({
         variant: 'destructive',
         title: 'Camera Access Denied',
-        description: 'Please enable camera permissions in your browser settings to use this feature.',
+        description: 'Please enable camera permissions or try a different camera.',
       });
+      // Fallback to the other camera if one fails
+      if (mode === 'environment') {
+        setFacingMode('user');
+      }
     }
   }, [toast, stopCamera]);
+  
+  const handleCameraSwitch = () => {
+    setFacingMode(prevMode => {
+        const newMode = prevMode === 'user' ? 'environment' : 'user';
+        startCamera(newMode);
+        return newMode;
+    });
+  };
+
+  useEffect(() => {
+    return () => {
+      stopCamera();
+    };
+  }, [stopCamera]);
 
 
   const resetState = () => {
@@ -182,7 +196,7 @@ export function SkinAnalyzer() {
     setActiveTab(value);
     resetState();
     if (value === "camera") {
-      startCamera();
+      startCamera(facingMode);
     }
   };
 
@@ -286,7 +300,7 @@ export function SkinAnalyzer() {
                 <SelectItem value="sensitive">Sensitive</SelectItem>
             </SelectContent>
             </Select>
-            <Link href="/profile" className="text-xs text-muted-foreground hover:underline">Not sure? Take our skin type quiz.</Link>
+            <Link href="/profile/quiz" className="text-xs text-muted-foreground hover:underline">Not sure? Take our skin type quiz.</Link>
         </div>
 
         {!preview ? (
@@ -302,6 +316,10 @@ export function SkinAnalyzer() {
             <TabsContent value="camera" className="pt-4 space-y-4">
                 <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-muted">
                     <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                    <Button onClick={handleCameraSwitch} variant="ghost" size="icon" className="absolute bottom-2 right-2 rounded-full bg-black/30 text-white hover:bg-black/50">
+                        <RefreshCw className="h-5 w-5" />
+                        <span className="sr-only">Switch Camera</span>
+                    </Button>
                 </div>
                 <Button onClick={handleCapture} className="w-full">
                     <Camera className="mr-2"/>Take Photo
@@ -327,3 +345,5 @@ export function SkinAnalyzer() {
     </Card>
   );
 }
+
+    
