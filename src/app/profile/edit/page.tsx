@@ -81,18 +81,18 @@ export default function EditProfilePage() {
                             <AvatarImage src={profile.profileImage || `https://placehold.co/100x100.png`} alt="User" data-ai-hint="woman smiling"/>
                             <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
                         </Avatar>
-                        <Button 
+                        <Button
                             type="button"
-                            size="icon" 
+                            size="icon"
                             className="absolute bottom-0 right-0 rounded-full w-8 h-8"
                             onClick={() => fileInputRef.current?.click()}
                         >
                             <Camera className="w-4 h-4" />
                         </Button>
-                        <Input 
-                            type="file" 
-                            ref={fileInputRef} 
-                            className="hidden" 
+                        <Input
+                            type="file"
+                            ref={fileInputRef}
+                            className="hidden"
                             accept="image/*"
                             onChange={handleImageChange}
                         />
@@ -129,7 +129,7 @@ export default function EditProfilePage() {
               <Button type="submit">Save Changes</Button>
             </CardFooter>
           </form>
-        </card>
+        </Card>
       </div>
     </>
   );
