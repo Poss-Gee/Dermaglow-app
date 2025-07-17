@@ -21,7 +21,12 @@ export function UserProfile() {
   const { orders } = useOrderHistory();
   const { theme, setTheme } = useTheme();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [mounted, setMounted] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!skinType) {
@@ -85,13 +90,15 @@ export function UserProfile() {
                  checked={notificationsEnabled} 
                  onCheckedChange={setNotificationsEnabled} 
                />
-               <SettingItem 
-                  icon={Moon} 
-                  text="Dark Mode" 
-                  isSwitch={true} 
-                  checked={theme === 'dark'} 
-                  onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')} 
-                />
+               {mounted && (
+                 <SettingItem 
+                    icon={Moon} 
+                    text="Dark Mode" 
+                    isSwitch={true} 
+                    checked={theme === 'dark'} 
+                    onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')} 
+                  />
+               )}
             </CardContent>
           </Card>
         </div>
