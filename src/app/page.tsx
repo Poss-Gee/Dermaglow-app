@@ -7,14 +7,11 @@ import { DailyTip } from "@/components/features/daily-tip";
 import { Button } from "@/components/ui/button";
 import { Camera, MessageCircle } from "lucide-react";
 import Link from "next/link";
-import { useUserProfile } from "@/hooks/use-user-profile";
 
 export default function Home() {
-  const { profile } = useUserProfile();
-
   return (
     <>
-      <PageHeader title={`Welcome, ${profile.name}`} subtitle="Your personal skincare assistant" showCart />
+      <PageHeader title="Welcome to Dermaglow Health Company" subtitle="Your personal skincare assistant" showCart />
       <div className="p-4 space-y-6">
         <div className="grid grid-cols-2 gap-4">
           <Button asChild variant="default" className="h-32 w-full flex-col gap-2 text-lg bg-gradient-to-br from-purple-400 to-purple-600 !text-white shadow-lg">
