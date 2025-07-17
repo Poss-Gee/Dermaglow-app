@@ -62,9 +62,11 @@ export default function OrdersPage() {
                 ))}
               </CardContent>
               <CardFooter className="flex justify-between items-center bg-muted/50 p-4">
-                 <Button variant="outline" size="sm">
-                    <Package className="mr-2"/>
-                    Track Order
+                 <Button variant="outline" size="sm" asChild>
+                    <Link href={`/orders/${order.id}`}>
+                        <Package className="mr-2"/>
+                        Track Order
+                    </Link>
                  </Button>
                  <div className="text-right">
                     <p className="text-muted-foreground text-sm">Total</p>
