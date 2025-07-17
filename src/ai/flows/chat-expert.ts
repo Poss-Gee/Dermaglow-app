@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -17,8 +18,7 @@ const MessageSchema = z.object({
 });
 
 const ChatWithExpertInputSchema = z.object({
-  messages: z.array(MessageSchema),
-  newMessage: z.string().describe('The latest message from the user.'),
+  messages: z.array(MessageSchema).describe("The history of messages in the conversation."),
 });
 export type ChatWithExpertInput = z.infer<typeof ChatWithExpertInputSchema>;
 
@@ -35,15 +35,16 @@ const chatWithExpertFlow = ai.defineFlow(
     inputSchema: ChatWithExpertInputSchema,
     outputSchema: ChatWithExpertOutputSchema,
   },
-  async ({messages, newMessage}) => {
+  async ({messages}) => {
 
-    const history = messages.map(msg => ({
+    const history = messages.slice(0, -1).map(msg => ({
       role: msg.role,
       content: [{text: msg.content}],
     }));
+    const lastMessage = messages[messages.length - 1];
 
     const response = await ai.generate({
-      prompt: newMessage,
+      prompt: lastMessage.content,
       history,
       system: `You are a friendly and knowledgeable AI Skincare Expert. Your goal is to provide personalized, helpful, and safe skincare advice.
 

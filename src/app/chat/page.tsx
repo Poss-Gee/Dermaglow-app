@@ -41,17 +41,17 @@ export default function ChatPage() {
     if (!input.trim()) return;
 
     const userMessage: Message = { role: "user", content: input };
+    // Optimistically update the UI with the user's message
     const newMessages = [...messages, userMessage];
     setMessages(newMessages);
     
-    const currentInput = input;
     setInput("");
     setLoading(true);
 
     try {
+      // Pass the *new* message list to the AI
       const chatInput: ChatWithExpertInput = {
-        messages: messages, // Send the history *before* the new user message
-        newMessage: currentInput,
+        messages: newMessages,
       };
       const response = await chatWithExpert(chatInput);
       const modelMessage: Message = { role: "model", content: response };
@@ -62,7 +62,7 @@ export default function ChatPage() {
         title: "Oh no! Something went wrong.",
         description: "There was an issue with the AI chat. Please try again.",
       });
-      // Revert to previous state on error
+      // On error, revert to the state before the user's message was sent
       setMessages(messages);
     } finally {
       setLoading(false);
