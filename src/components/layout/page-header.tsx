@@ -2,10 +2,10 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, ShoppingCart } from "lucide-react";
+import { Bell, ShoppingCart, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
-import { Logo } from "../icons/logo";
+import { usePathname, useRouter } from "next/navigation";
 
 interface PageHeaderProps {
   title: string;
@@ -16,12 +16,27 @@ interface PageHeaderProps {
 export function PageHeader({ title, subtitle, showCart = false }: PageHeaderProps) {
   const { cart } = useCart();
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const showBackButton = ![
+    '/',
+    '/scan',
+    '/chat',
+    '/products',
+    '/profile'
+  ].includes(pathname);
+
 
   return (
     <header className="sticky top-0 z-40 w-full bg-background/80 pb-4 pt-6 backdrop-blur-sm">
       <div className="container mx-auto flex max-w-md items-center justify-between px-4">
         <div className="flex items-center gap-3">
-            {/* <Logo className="h-8 w-8 text-primary" /> */}
+            {showBackButton && (
+              <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            )}
             <div>
                 <h1 className="text-2xl font-bold text-foreground">{title}</h1>
                 {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}

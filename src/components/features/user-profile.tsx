@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { Camera, ChevronRight, Cog, Bell, Moon, Shield, Package } from 'lucide-react';
+import { Camera, ChevronRight, Cog, Bell, Moon, Shield, Package, Edit } from 'lucide-react';
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -94,10 +94,15 @@ export function UserProfile() {
            <h2 className="px-4 mb-2 text-lg font-semibold">Support</h2>
             <Card>
                 <CardContent className="p-0 divide-y divide-border">
-                    <SettingItem icon={Shield} text="Privacy Policy" />
-                    <SettingItem icon={Cog} text="Help & Support"/>
+                    <Link href="/privacy"><SettingItem icon={Shield} text="Privacy Policy" /></Link>
+                    <Link href="/help"><SettingItem icon={Cog} text="Help & Support"/></Link>
                 </CardContent>
             </Card>
+        </div>
+        <div className="pt-4">
+            <Button asChild>
+                <Link href="/profile/quiz" className="w-full">Take Skin Type Quiz</Link>
+            </Button>
         </div>
       </div>
     </div>
