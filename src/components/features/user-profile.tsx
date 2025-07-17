@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { Camera, ChevronRight, Cog, Bell, Moon, Shield, Package, Edit } from 'lucide-react';
+import { ChevronRight, Cog, Bell, Moon, Shield, Package, Edit } from 'lucide-react';
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -42,9 +42,10 @@ export function UserProfile() {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold">{name}</h1>
-                 <Link href="/profile/edit" aria-label="Edit Profile">
+                 <Link href="/profile/edit" asChild>
                     <Button variant="ghost" size="icon" className="text-muted-foreground">
                         <Edit className="h-4 w-4" />
+                        <span className="sr-only">Edit Profile</span>
                     </Button>
                 </Link>
               </div>
