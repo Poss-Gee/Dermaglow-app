@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {Message, prompt} from 'genkit/experimental/ai';
 
 const MessageSchema = z.object({
   role: z.enum(['user', 'model']),
@@ -29,37 +30,30 @@ export async function chatWithExpert(input: ChatWithExpertInput): Promise<ChatWi
   return chatWithExpertFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'chatWithExpertPrompt',
-  input: {schema: ChatWithExpertInputSchema},
-  output: {schema: ChatWithExpertOutputSchema},
-  messages: [
-    {
-      role: 'system',
-      content: `You are a friendly and knowledgeable AI Skincare Expert. Your goal is to provide personalized, helpful, and safe skincare advice.
-
-- Be conversational and empathetic.
-- Ask clarifying questions if the user's query is vague.
-- Provide clear, actionable advice.
-- If you suggest products, explain why they are suitable.
-- IMPORTANT: Always include a disclaimer that you are an AI assistant and not a medical professional, and that the user should consult a dermatologist for serious concerns. Do this subtly, perhaps at the end of a detailed response.`,
-    },
-    ...('{{messages}}' as any), // This will be replaced by the history
-    {
-      role: 'user',
-      content: '{{newMessage}}',
-    },
-  ],
-});
-
 const chatWithExpertFlow = ai.defineFlow(
   {
     name: 'chatWithExpertFlow',
     inputSchema: ChatWithExpertInputSchema,
     outputSchema: ChatWithExpertOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async ({messages, newMessage}) => {
+    const history: Message[] = messages.map(msg => ({
+      role: msg.role,
+      content: [{text: msg.content}],
+    }));
+
+    const response = await prompt({
+      system: `You are a friendly and knowledgeable AI Skincare Expert. Your goal is to provide personalized, helpful, and safe skincare advice.
+
+- Be conversational and empathetic.
+- Ask clarifying questions if the user's query is vague.
+- Provide clear, actionable advice.
+- If you suggest products, explain why they are suitable.
+- IMPORTANT: Always include a disclaimer that you are an AI assistant and not a medical professional, and that the user should consult a dermatologist for serious concerns. Do this subtly, perhaps at the end of a detailed response.`,
+      history,
+      prompt: newMessage,
+    });
+
+    return response.text;
   }
 );
