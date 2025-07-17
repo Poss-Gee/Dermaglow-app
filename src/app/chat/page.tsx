@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -40,7 +41,8 @@ export default function ChatPage() {
     if (!input.trim()) return;
 
     const userMessage: Message = { role: "user", content: input };
-    setMessages((prev) => [...prev, userMessage]);
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
     
     const currentInput = input;
     setInput("");
@@ -48,7 +50,7 @@ export default function ChatPage() {
 
     try {
       const chatInput: ChatWithExpertInput = {
-        messages: messages,
+        messages: messages, // Send the history *before* the new user message
         newMessage: currentInput,
       };
       const response = await chatWithExpert(chatInput);
@@ -60,8 +62,8 @@ export default function ChatPage() {
         title: "Oh no! Something went wrong.",
         description: "There was an issue with the AI chat. Please try again.",
       });
-      // Optional: remove the user's message if the API call fails
-      setMessages((prev) => prev.slice(0, -1));
+      // Revert to previous state on error
+      setMessages(messages);
     } finally {
       setLoading(false);
     }
