@@ -13,13 +13,15 @@ import Link from 'next/link';
 import { useScanHistory } from '@/hooks/use-scan-history';
 import { useOrderHistory } from '@/hooks/use-order-history';
 import { useTheme } from 'next-themes';
+import { useRouter } from 'next/navigation';
 
 export function UserProfile() {
-  const { skinType, setSkinType } = useUserProfile();
+  const { name, email, skinType, profileImage, setSkinType } = useUserProfile();
   const { scans } = useScanHistory();
   const { orders } = useOrderHistory();
   const { theme, setTheme } = useTheme();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     if (!skinType) {
@@ -33,16 +35,13 @@ export function UserProfile() {
         <div className="flex items-center gap-4 mb-6">
             <div className="relative">
               <Avatar className="w-24 h-24 border-4 border-background shadow-md">
-                <AvatarImage src={`https://placehold.co/100x100.png`} alt="User" data-ai-hint="woman smiling" />
-                <AvatarFallback>U</AvatarFallback>
+                <AvatarImage src={profileImage || `https://placehold.co/100x100.png`} alt="User" data-ai-hint="woman smiling" />
+                <AvatarFallback>{name.charAt(0)}</AvatarFallback>
               </Avatar>
-              <Button size="icon" className="absolute bottom-0 right-0 rounded-full w-8 h-8 bg-primary/80 border-2 border-background">
-                <Camera className="w-4 h-4" />
-              </Button>
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold">Demo User</h1>
+                <h1 className="text-2xl font-bold">{name}</h1>
                 <Button asChild variant="ghost" size="icon" className="text-muted-foreground">
                   <Link href="/profile/edit">
                       <Edit className="h-4 w-4" />
@@ -50,7 +49,7 @@ export function UserProfile() {
                   </Link>
                 </Button>
               </div>
-              <p className="text-sm text-muted-foreground">demo@example.com</p>
+              <p className="text-sm text-muted-foreground">{email}</p>
               <p className="text-sm text-muted-foreground">Skin Type: {skinType || 'Not set'}</p>
             </div>
         </div>

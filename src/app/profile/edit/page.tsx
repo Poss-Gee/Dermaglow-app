@@ -11,6 +11,10 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useUserProfile } from "@/hooks/use-user-profile";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Camera } from "lucide-react";
+import React from "react";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -22,22 +26,37 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 export default function EditProfilePage() {
   const { toast } = useToast();
   const router = useRouter();
+  const { name, email, profileImage, setName, setEmail, setProfileImage } = useUserProfile();
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const { control, handleSubmit, formState: { errors } } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      name: "Demo User",
-      email: "demo@example.com",
+      name: name,
+      email: email,
     },
   });
 
   const onSubmit = (data: ProfileFormValues) => {
-    console.log("Profile updated:", data);
+    setName(data.name);
+    setEmail(data.email);
     toast({
       title: "Profile Updated",
       description: "Your profile information has been successfully saved.",
     });
     router.push('/profile');
+  };
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImage(reader.result as string);
+        toast({ title: "Profile picture updated!" });
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   return (
@@ -51,6 +70,34 @@ export default function EditProfilePage() {
               <CardDescription>Update your personal details here.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+               <div className="flex items-center gap-4">
+                    <div className="relative">
+                        <Avatar className="w-24 h-24">
+                            <AvatarImage src={profileImage || `https://placehold.co/100x100.png`} alt="User" data-ai-hint="woman smiling"/>
+                            <AvatarFallback>{name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <Button 
+                            type="button"
+                            size="icon" 
+                            className="absolute bottom-0 right-0 rounded-full w-8 h-8"
+                            onClick={() => fileInputRef.current?.click()}
+                        >
+                            <Camera className="w-4 h-4" />
+                        </Button>
+                        <Input 
+                            type="file" 
+                            ref={fileInputRef} 
+                            className="hidden" 
+                            accept="image/*"
+                            onChange={handleImageChange}
+                        />
+                    </div>
+                    <div className="flex-1">
+                        <p className="font-semibold text-lg">{name}</p>
+                        <p className="text-muted-foreground">{email}</p>
+                    </div>
+                </div>
+
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
                 <Controller name="name" control={control} render={({ field }) => <Input id="name" {...field} />} />
@@ -66,7 +113,7 @@ export default function EditProfilePage() {
                     <Card className="bg-muted">
                         <CardContent className="p-4">
                            <p className="text-sm text-muted-foreground mb-2">Your current skin type is set. You can update it by retaking the quiz.</p>
-                           <Button asChild variant="secondary">
+                           <Button asChild variant="secondary" type="button">
                                <Link href="/profile/quiz">Retake Skin Type Quiz</Link>
                            </Button>
                         </CardContent>
