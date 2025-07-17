@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { cn } from '@/lib/utils';
+import { ThemeProvider } from '@/components/providers/theme-provider';
 
 export const metadata: Metadata = {
   title: 'DermAssist AI',
@@ -23,15 +24,22 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
       </head>
       <body className={cn("antialiased", "bg-background text-foreground")}>
-        <div className="relative flex min-h-screen w-full flex-col items-center">
-          <div className="w-full max-w-md">
-            <main className="pb-24">
-              {children}
-            </main>
-            <BottomNav />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <div className="relative flex min-h-screen w-full flex-col items-center">
+            <div className="w-full max-w-md">
+              <main className="pb-24">
+                {children}
+              </main>
+              <BottomNav />
+            </div>
           </div>
-        </div>
-        <Toaster />
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

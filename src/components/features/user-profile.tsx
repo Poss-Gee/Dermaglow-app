@@ -6,20 +6,21 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { Camera, ChevronRight, Cog, Bell, Globe, Moon, Shield, Package } from 'lucide-react';
+import { Camera, ChevronRight, Cog, Bell, Moon, Shield, Package } from 'lucide-react';
 import { useUserProfile } from '@/hooks/use-user-profile';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useScanHistory } from '@/hooks/use-scan-history';
 import { useOrderHistory } from '@/hooks/use-order-history';
+import { useTheme } from 'next-themes';
 
 export function UserProfile() {
   const { skinType, setSkinType } = useUserProfile();
   const { scans } = useScanHistory();
   const { orders } = useOrderHistory();
+  const { theme, setTheme } = useTheme();
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
-  // This is a placeholder for a more complex profile editing feature.
-  // For now, we'll just set a default skin type if none is present.
   useEffect(() => {
     if (!skinType) {
         setSkinType("Combination");
@@ -72,9 +73,20 @@ export function UserProfile() {
                <Link href="/orders">
                   <SettingItem icon={Package} text="My Orders" />
                </Link>
-               <SettingItem icon={Bell} text="Notifications" isSwitch={true} />
-               <SettingItem icon={Moon} text="Dark Mode" isSwitch={true} />
-               <SettingItem icon={Globe} text="Language" value="English" />
+               <SettingItem 
+                 icon={Bell} 
+                 text="Notifications" 
+                 isSwitch={true} 
+                 checked={notificationsEnabled} 
+                 onCheckedChange={setNotificationsEnabled} 
+               />
+               <SettingItem 
+                  icon={Moon} 
+                  text="Dark Mode" 
+                  isSwitch={true} 
+                  checked={theme === 'dark'} 
+                  onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')} 
+                />
             </CardContent>
           </Card>
         </div>
@@ -97,15 +109,21 @@ interface SettingItemProps {
     text: string;
     value?: string;
     isSwitch?: boolean;
+    checked?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
 }
 
-function SettingItem({ icon: Icon, text, value, isSwitch }: SettingItemProps) {
+function SettingItem({ icon: Icon, text, value, isSwitch, checked, onCheckedChange }: SettingItemProps) {
     const content = (
          <div className="flex items-center p-4">
             <Icon className="w-5 h-5 text-muted-foreground mr-4" />
             <span className="flex-1 font-medium">{text}</span>
             {value && <span className="text-muted-foreground mr-2">{value}</span>}
-            {isSwitch ? <Switch defaultChecked/> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}
+            {isSwitch ? (
+              <Switch checked={checked} onCheckedChange={onCheckedChange} />
+            ) : (
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            )}
         </div>
     );
 
