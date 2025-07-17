@@ -42,12 +42,10 @@ export function UserProfile() {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold">{name}</h1>
-                 <Link href="/profile/edit" passHref legacyBehavior>
-                    <Button asChild variant="ghost" size="icon" className="text-muted-foreground">
-                      <a>
+                 <Link href="/profile/edit" passHref asChild>
+                    <Button variant="ghost" size="icon" className="text-muted-foreground">
                         <Edit className="h-4 w-4" />
                         <span className="sr-only">Edit Profile</span>
-                      </a>
                     </Button>
                 </Link>
               </div>
