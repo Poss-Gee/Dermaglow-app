@@ -314,5 +314,3 @@ export function ProductGrid() {
     </div>
   );
 }
-
-    
