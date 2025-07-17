@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,20 +7,34 @@ import { Lightbulb, Loader2 } from "lucide-react";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { getDailyTip, DailyTipOutput } from "@/ai/flows/daily-tip-flow";
 import { Skeleton } from "../ui/skeleton";
+import { useDailyTipStore } from "@/hooks/use-daily-tip";
+
+const TIP_CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 
 export function DailyTip() {
-  const { skinType } = useUserProfile();
+  const { skinType: currentSkinType } = useUserProfile();
+  const { cachedTip, setCachedTip } = useDailyTipStore();
   const [tip, setTip] = useState<DailyTipOutput | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchTip() {
+      const userSkinType = currentSkinType || 'Normal';
+      
+      // Check for a valid, non-expired cached tip for the current skin type
+      if (cachedTip && cachedTip.skinType === userSkinType && (Date.now() - cachedTip.timestamp < TIP_CACHE_DURATION)) {
+        setTip(cachedTip.tip);
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
       setError(null);
       try {
-        const result = await getDailyTip({ skinType: skinType || 'Normal' });
+        const result = await getDailyTip({ skinType: userSkinType });
         setTip(result);
+        setCachedTip(result, userSkinType); // Cache the new tip
       } catch (err) {
         console.error("Failed to fetch daily tip:", err);
         setError("Could not load a tip right now. Please try again later.");
@@ -32,8 +47,12 @@ export function DailyTip() {
         setLoading(false);
       }
     }
-    fetchTip();
-  }, [skinType]);
+    
+    // Only run the effect if the user profile is loaded
+    if(currentSkinType !== undefined) {
+      fetchTip();
+    }
+  }, [currentSkinType, cachedTip, setCachedTip]);
 
 
   return (
