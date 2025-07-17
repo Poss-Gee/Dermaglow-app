@@ -77,7 +77,7 @@ export function UserProfile() {
           <h2 className="px-4 mb-2 text-lg font-semibold">Account</h2>
           <Card>
             <CardContent className="p-0 divide-y divide-border">
-               <Link href="/orders">
+               <Link href="/orders" passHref>
                   <SettingItem icon={Package} text="My Orders" />
                </Link>
                <SettingItem 
@@ -101,8 +101,8 @@ export function UserProfile() {
            <h2 className="px-4 mb-2 text-lg font-semibold">Support</h2>
             <Card>
                 <CardContent className="p-0 divide-y divide-border">
-                    <Link href="/privacy"><SettingItem icon={Shield} text="Privacy Policy" /></Link>
-                    <Link href="/help"><SettingItem icon={Cog} text="Help & Support"/></Link>
+                    <Link href="/privacy" passHref><SettingItem icon={Shield} text="Privacy Policy" /></Link>
+                    <Link href="/help" passHref><SettingItem icon={Cog} text="Help & Support"/></Link>
                 </CardContent>
             </Card>
         </div>
