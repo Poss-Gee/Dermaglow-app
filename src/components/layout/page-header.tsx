@@ -59,11 +59,10 @@ export function PageHeader({ title, subtitle, showCart = false }: PageHeaderProp
             </div>
           )}
           <div className="relative">
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" disabled>
               <Bell className="h-5 w-5" />
               <span className="sr-only">Notifications</span>
             </Button>
-             <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-500"/>
           </div>
         </div>
       </div>
