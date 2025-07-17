@@ -1,3 +1,4 @@
+
 "use client";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -26,20 +27,19 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 export default function EditProfilePage() {
   const { toast } = useToast();
   const router = useRouter();
-  const { name, email, profileImage, setName, setEmail, setProfileImage } = useUserProfile();
+  const { profile, setProfileImage, setProfile } = useUserProfile();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const { control, handleSubmit, formState: { errors } } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      name: name,
-      email: email,
+      name: profile.name,
+      email: profile.email,
     },
   });
 
   const onSubmit = (data: ProfileFormValues) => {
-    setName(data.name);
-    setEmail(data.email);
+    setProfile(data);
     toast({
       title: "Profile Updated",
       description: "Your profile information has been successfully saved.",
@@ -73,8 +73,8 @@ export default function EditProfilePage() {
                <div className="flex items-center gap-4">
                     <div className="relative">
                         <Avatar className="w-24 h-24">
-                            <AvatarImage src={profileImage || `https://placehold.co/100x100.png`} alt="User" data-ai-hint="woman smiling"/>
-                            <AvatarFallback>{name.charAt(0)}</AvatarFallback>
+                            <AvatarImage src={profile.profileImage || `https://placehold.co/100x100.png`} alt="User" data-ai-hint="woman smiling"/>
+                            <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <Button 
                             type="button"
@@ -93,8 +93,8 @@ export default function EditProfilePage() {
                         />
                     </div>
                     <div className="flex-1">
-                        <p className="font-semibold text-lg">{name}</p>
-                        <p className="text-muted-foreground">{email}</p>
+                        <p className="font-semibold text-lg">{profile.name}</p>
+                        <p className="text-muted-foreground">{profile.email}</p>
                     </div>
                 </div>
 
