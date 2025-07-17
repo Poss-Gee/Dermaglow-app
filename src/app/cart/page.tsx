@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCart } from "@/hooks/use-cart";
@@ -53,7 +54,7 @@ export default function CartPage() {
                             </div>
                             <div>
                                 <p className="font-semibold">{item.name}</p>
-                                <p className="text-sm text-muted-foreground">${item.price.toFixed(2)}</p>
+                                <p className="text-sm text-muted-foreground">GH₵{item.price.toFixed(2)}</p>
                             </div>
                           </div>
                         </TableCell>
@@ -78,7 +79,7 @@ export default function CartPage() {
                           </div>
                         </TableCell>
                         <TableCell className="text-right font-semibold">
-                          ${(item.price * item.quantity).toFixed(2)}
+                          GH₵{(item.price * item.quantity).toFixed(2)}
                         </TableCell>
                         <TableCell>
                            <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.id)}>
@@ -102,9 +103,11 @@ export default function CartPage() {
             <CardFooter className="flex flex-col items-stretch gap-4 pt-4 border-t">
                <div className="flex justify-between font-bold text-lg">
                     <span>Subtotal</span>
-                    <span>${subtotal.toFixed(2)}</span>
+                    <span>GH₵{subtotal.toFixed(2)}</span>
                 </div>
-              <Button size="lg" className="w-full">Proceed to Checkout</Button>
+              <Button size="lg" className="w-full" asChild>
+                <Link href="/checkout">Proceed to Checkout</Link>
+              </Button>
             </CardFooter>
           )}
         </Card>

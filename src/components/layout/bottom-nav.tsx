@@ -1,9 +1,12 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Camera, MessageCircle, ShoppingBag, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCart } from "@/hooks/use-cart";
+import { Badge } from "../ui/badge";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -15,18 +18,20 @@ const navLinks = [
 
 export function BottomNav() {
   const pathname = usePathname();
+  const { cart } = useCart();
+  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <nav className="fixed bottom-0 left-1/2 z-50 h-20 w-full max-w-md -translate-x-1/2 border-t bg-card/95 backdrop-blur-sm">
       <div className="grid h-full grid-cols-5">
         {navLinks.map((link) => {
-          const isActive = pathname === link.href;
+          const isActive = pathname === link.href || (link.href === "/products" && pathname === "/cart");
           return (
             <Link
               key={link.href}
               href={link.href}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 text-sm font-medium transition-colors",
+                "relative flex flex-col items-center justify-center gap-1 text-sm font-medium transition-colors",
                 isActive ? "text-primary-foreground" : "text-muted-foreground",
                 "hover:text-primary-foreground"
               )}
@@ -35,6 +40,9 @@ export function BottomNav() {
                 <link.icon className="h-6 w-6" />
               </div>
               <span className="sr-only">{link.label}</span>
+               {link.href === "/products" && itemCount > 0 && (
+                <Badge className="absolute top-1 right-3 h-5 w-5 justify-center p-0 bg-red-500 text-white border-none">{itemCount}</Badge>
+              )}
             </Link>
           );
         })}

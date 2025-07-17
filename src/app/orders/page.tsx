@@ -1,0 +1,80 @@
+
+"use client";
+
+import { useOrderHistory } from "@/hooks/use-order-history";
+import { PageHeader } from "@/components/layout/page-header";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Package, ShoppingBag } from "lucide-react";
+import Image from "next/image";
+import { format } from 'date-fns';
+import { Badge } from "@/components/ui/badge";
+
+const statusColors = {
+  Processing: "bg-yellow-500",
+  Shipped: "bg-blue-500",
+  Delivered: "bg-green-500",
+  Cancelled: "bg-red-500",
+};
+
+export default function OrdersPage() {
+  const { orders } = useOrderHistory();
+
+  return (
+    <>
+      <PageHeader title="My Orders" />
+      <div className="p-4 space-y-6">
+        {orders.length === 0 ? (
+          <Card>
+            <CardContent className="p-6 text-center text-muted-foreground">
+              <ShoppingBag className="mx-auto h-12 w-12 mb-4" />
+              <p className="font-semibold mb-2">You haven't placed any orders yet.</p>
+              <Button asChild>
+                <Link href="/products">Start Shopping</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          orders.map((order) => (
+            <Card key={order.id}>
+              <CardHeader>
+                <CardTitle className="flex justify-between items-center">
+                  <span>Order #{order.id.slice(-6)}</span>
+                  <Badge className={`text-white ${statusColors[order.status]}`}>{order.status}</Badge>
+                </CardTitle>
+                <CardDescription>
+                  {format(new Date(order.date), "PPP")}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {order.items.map(item => (
+                    <div key={item.id} className="flex items-center gap-4">
+                        <div className="relative h-16 w-16 rounded-md overflow-hidden">
+                            <Image src={item.image} alt={item.name} fill className="object-cover" />
+                        </div>
+                        <div className="flex-1">
+                            <p className="font-semibold">{item.name}</p>
+                            <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                        </div>
+                        <p className="font-semibold">GH₵{(item.price * item.quantity).toFixed(2)}</p>
+                    </div>
+                ))}
+              </CardContent>
+              <CardFooter className="flex justify-between items-center bg-muted/50 p-4">
+                 <Button variant="outline" size="sm">
+                    <Package className="mr-2"/>
+                    Track Order
+                 </Button>
+                 <div className="text-right">
+                    <p className="text-muted-foreground text-sm">Total</p>
+                    <p className="font-bold text-lg">GH₵{order.total.toFixed(2)}</p>
+                 </div>
+              </CardFooter>
+            </Card>
+          ))
+        )}
+      </div>
+    </>
+  );
+}

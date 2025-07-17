@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from 'next/image';
@@ -5,12 +6,17 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { Camera, ChevronRight, Cog, Bell, Globe, Moon, Shield } from 'lucide-react';
+import { Camera, ChevronRight, Cog, Bell, Globe, Moon, Shield, Package } from 'lucide-react';
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { useEffect } from 'react';
+import Link from 'next/link';
+import { useScanHistory } from '@/hooks/use-scan-history';
+import { useOrderHistory } from '@/hooks/use-order-history';
 
 export function UserProfile() {
   const { skinType, setSkinType } = useUserProfile();
+  const { scans } = useScanHistory();
+  const { orders } = useOrderHistory();
 
   // This is a placeholder for a more complex profile editing feature.
   // For now, we'll just set a default skin type if none is present.
@@ -43,16 +49,16 @@ export function UserProfile() {
         <Card className="mb-6">
             <CardContent className="p-4 flex justify-around text-center">
                 <div>
-                    <p className="text-2xl font-bold">12</p>
+                    <p className="text-2xl font-bold">{scans.length}</p>
                     <p className="text-sm text-muted-foreground">Scans</p>
                 </div>
                 <div>
-                    <p className="text-2xl font-bold">5</p>
-                    <p className="text-sm text-muted-foreground">Products</p>
+                    <p className="text-2xl font-bold">{orders.length}</p>
+                    <p className="text-sm text-muted-foreground">Orders</p>
                 </div>
                 <div>
                     <p className="text-sm text-muted-foreground mt-1">Last scan</p>
-                    <p className="font-semibold">3 days ago</p>
+                    <p className="font-semibold">{scans.length > 0 ? 'Today' : 'N/A'}</p>
                 </div>
             </CardContent>
         </Card>
@@ -60,9 +66,12 @@ export function UserProfile() {
 
       <div className="space-y-6">
         <div>
-          <h2 className="px-4 mb-2 text-lg font-semibold">Preferences</h2>
+          <h2 className="px-4 mb-2 text-lg font-semibold">Account</h2>
           <Card>
             <CardContent className="p-0 divide-y divide-border">
+               <Link href="/orders">
+                  <SettingItem icon={Package} text="My Orders" />
+               </Link>
                <SettingItem icon={Bell} text="Notifications" isSwitch={true} />
                <SettingItem icon={Moon} text="Dark Mode" isSwitch={true} />
                <SettingItem icon={Globe} text="Language" value="English" />
@@ -91,12 +100,14 @@ interface SettingItemProps {
 }
 
 function SettingItem({ icon: Icon, text, value, isSwitch }: SettingItemProps) {
-    return (
+    const content = (
          <div className="flex items-center p-4">
             <Icon className="w-5 h-5 text-muted-foreground mr-4" />
             <span className="flex-1 font-medium">{text}</span>
             {value && <span className="text-muted-foreground mr-2">{value}</span>}
             {isSwitch ? <Switch defaultChecked/> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}
         </div>
-    )
+    );
+
+    return isSwitch ? content : <div className="hover:bg-accent cursor-pointer">{content}</div>
 }
