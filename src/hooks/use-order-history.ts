@@ -51,20 +51,25 @@ export const useOrderHistory = create<OrderHistoryState>()(
         let emailError: string | undefined;
 
         if (isMerchantMode) {
-            try {
-                const result = await sendOrderUpdateEmail({
-                    orderId: orderToUpdate.id,
-                    status: status,
-                    recipientEmail: orderToUpdate.customerEmail
-                });
-                if (result.success) {
-                    emailSent = true;
-                } else {
-                    emailError = result.error;
+            // Check if customerEmail exists on the order object
+            if (!orderToUpdate.customerEmail) {
+                emailError = "Customer email not found for this order.";
+            } else {
+                try {
+                    const result = await sendOrderUpdateEmail({
+                        orderId: orderToUpdate.id,
+                        status: status,
+                        recipientEmail: orderToUpdate.customerEmail
+                    });
+                    if (result.success) {
+                        emailSent = true;
+                    } else {
+                        emailError = result.error;
+                    }
+                } catch (err) {
+                    console.error("Caught error sending email:", err);
+                    emailError = err instanceof Error ? err.message : "An unexpected error occurred."
                 }
-            } catch (err) {
-                console.error("Caught error sending email:", err);
-                emailError = err instanceof Error ? err.message : "An unexpected error occurred."
             }
         }
 
@@ -92,9 +97,11 @@ export const useOrderHistory = create<OrderHistoryState>()(
         }
       },
       markOrderAsSeen: (orderId: string) => {
-        set((state) => ({
-            orders: state.orders.map(o => o.id === orderId ? {...o, hasUpdate: false } : o)
-        }))
+         if (get().orders.find(o => o.id === orderId)?.hasUpdate) {
+            set((state) => ({
+                orders: state.orders.map(o => o.id === orderId ? {...o, hasUpdate: false } : o)
+            }))
+        }
       },
       markAllOrdersAsSeen: () => {
         set((state) => ({
