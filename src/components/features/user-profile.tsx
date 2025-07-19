@@ -14,9 +14,11 @@ import { useScanHistory } from '@/hooks/use-scan-history';
 import { useOrderHistory } from '@/hooks/use-order-history';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 export function UserProfile() {
   const router = useRouter();
+  const { toast } = useToast();
   const { profile, toggleMerchantMode } = useUserProfile();
   const { name, email, skinType, profileImage, isMerchantMode } = profile;
   const { scans } = useScanHistory();
@@ -24,10 +26,30 @@ export function UserProfile() {
   const { theme, setTheme } = useTheme();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [mounted, setMounted] = useState(false);
+  const [merchantModeTaps, setMerchantModeTaps] = useState(0);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const handleMerchantModeToggle = () => {
+    const newTaps = merchantModeTaps + 1;
+    setMerchantModeTaps(newTaps);
+    
+    if (newTaps >= 7) {
+      toggleMerchantMode();
+      toast({
+        title: `Merchant Mode ${!isMerchantMode ? 'Enabled' : 'Disabled'}`,
+        description: !isMerchantMode ? 'Order management is now available.' : 'You are now in standard user mode.',
+      });
+      setMerchantModeTaps(0); // Reset tap count
+    } else if (newTaps > 3) {
+      // Give a hint after a few taps
+      toast({
+        description: `${7 - newTaps} more taps to toggle merchant mode.`,
+      });
+    }
+  };
 
   return (
     <div className="flex flex-col text-foreground">
@@ -38,14 +60,14 @@ export function UserProfile() {
                 <AvatarFallback>{name.charAt(0)}</AvatarFallback>
               </Avatar>
             </div>
-            <div className="flex-1">
+            <div className="flex-1 cursor-pointer" onClick={handleMerchantModeToggle} title="Tap 7 times to toggle merchant mode">
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold">{name}</h1>
                  <Button 
                     variant="ghost" 
                     size="icon" 
                     className="text-muted-foreground"
-                    onClick={() => router.push('/profile/edit')}
+                    onClick={(e) => { e.stopPropagation(); router.push('/profile/edit'); }}
                   >
                     <Edit className="h-4 w-4" />
                     <span className="sr-only">Edit Profile</span>
@@ -83,7 +105,7 @@ export function UserProfile() {
                   <SettingItem icon={LineChart} text="View Progress" />
                </Link>
                <Link href="/orders" passHref>
-                  <SettingItem icon={Package} text="My Orders" />
+                  <SettingItem icon={Package} text={isMerchantMode ? "Manage Orders" : "My Orders"} />
                </Link>
                <SettingItem 
                  icon={Bell} 
@@ -101,13 +123,13 @@ export function UserProfile() {
                         checked={theme === 'dark'} 
                         onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')} 
                     />
-                    <SettingItem
-                        icon={Briefcase}
-                        text="Merchant Mode"
-                        isSwitch={true}
-                        checked={isMerchantMode}
-                        onCheckedChange={toggleMerchantMode}
-                    />
+                    {isMerchantMode && (
+                        <SettingItem
+                            icon={Briefcase}
+                            text="Merchant Mode Active"
+                            isSwitch={false}
+                        />
+                    )}
                  </>
                )}
             </CardContent>
