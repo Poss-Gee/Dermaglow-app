@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, FormProvider, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -78,6 +78,12 @@ export default function CheckoutPage() {
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const selectedPaymentMethod = watch('paymentMethod');
 
+  useEffect(() => {
+    if (cart.length === 0) {
+      router.replace('/products');
+    }
+  }, [cart, router]);
+
   const onSubmit = (data: CheckoutFormValues) => {
     const newOrder = {
       id: `order-${new Date().getTime()}`,
@@ -106,7 +112,6 @@ export default function CheckoutPage() {
   };
   
   if (cart.length === 0) {
-      router.replace('/products');
       return null;
   }
 
