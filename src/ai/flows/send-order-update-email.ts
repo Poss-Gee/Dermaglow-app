@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -10,7 +11,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const SendOrderUpdateEmailInputSchema = z.object({
+const SendOrderUpdateEmailInputSchema = z.object({
   orderId: z.string().describe("The ID of the order that was updated."),
   status: z.string().describe("The new status of the order."),
   recipientEmail: z.string().email().describe("The email address of the customer."),
