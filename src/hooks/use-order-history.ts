@@ -19,6 +19,7 @@ export interface Order {
         address: string;
         phone: string;
     };
+    customerEmail: string; // Added customer email
     paymentMethod: 'momo' | 'card' | 'cod';
     hasUpdate?: boolean;
 }
@@ -54,7 +55,7 @@ export const useOrderHistory = create<OrderHistoryState>()(
                 const result = await sendOrderUpdateEmail({
                     orderId: orderToUpdate.id,
                     status: status,
-                    recipientEmail: 'customer@example.com' // Placeholder email
+                    recipientEmail: orderToUpdate.customerEmail
                 });
                 if (result.success) {
                     emailSent = true;
@@ -79,7 +80,7 @@ export const useOrderHistory = create<OrderHistoryState>()(
             if (emailSent) {
                 toast({
                     title: "Email Notification Sent",
-                    description: `An update email was sent to customer@example.com.`,
+                    description: `An update email was sent to ${orderToUpdate.customerEmail}.`,
                 });
             } else {
                 toast({

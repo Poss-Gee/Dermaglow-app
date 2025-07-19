@@ -22,13 +22,13 @@ const statusColors: Record<Order['status'], string> = {
   Cancelled: "bg-red-500",
 };
 
-const paymentIcons: Record<NonNullable<Order['paymentMethod']>, React.ElementType> = {
+const paymentIcons: Record<Order['paymentMethod'], React.ElementType> = {
     momo: Smartphone,
     card: CreditCard,
     cod: Truck
 }
 
-const paymentLabels: Record<NonNullable<Order['paymentMethod']>, string> = {
+const paymentLabels: Record<Order['paymentMethod'], string> = {
     momo: 'Mobile Money',
     card: 'Card',
     cod: 'Cash on Delivery'
@@ -83,7 +83,7 @@ export default function OrdersPage() {
                                 <h4 className="font-semibold mb-1">Customer Details</h4>
                                 <p className="text-xs text-muted-foreground">{order.shippingAddress.name}</p>
                                 <p className="text-xs text-muted-foreground">{order.shippingAddress.address}</p>
-                                <p className="text-xs text-muted-foreground">{order.shippingAddress.phone}</p>
+                                <p className="text-xs text-muted-foreground">{order.customerEmail}</p>
                             </div>
                             {order.paymentMethod && PaymentIcon && (
                                 <div>

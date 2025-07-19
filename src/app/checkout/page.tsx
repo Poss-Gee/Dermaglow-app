@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, FormProvider, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { CreditCard, Smartphone, Truck, Info } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
+import { useUserProfile } from '@/hooks/use-user-profile';
 
 const checkoutSchema = z.object({
   name: z.string().min(2, "Name is required"),
@@ -61,11 +62,12 @@ export default function CheckoutPage() {
   const { cart, clearCart } = useCart();
   const { addOrder } = useOrderHistory();
   const { toast } = useToast();
+  const { profile } = useUserProfile();
 
   const methods = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
-      name: '',
+      name: profile.name,
       address: '',
       phone: '',
       cardNumber: '',
@@ -96,6 +98,7 @@ export default function CheckoutPage() {
         address: data.address,
         phone: data.phone,
       },
+      customerEmail: profile.email,
       paymentMethod: data.paymentMethod,
       hasUpdate: false,
     };
