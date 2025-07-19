@@ -6,6 +6,7 @@ import { Bell, ShoppingCart, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
 import { usePathname, useRouter } from "next/navigation";
+import { useOrderHistory } from "@/hooks/use-order-history";
 
 interface PageHeaderProps {
   title: string;
@@ -15,9 +16,12 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, subtitle, showCart = false }: PageHeaderProps) {
   const { cart } = useCart();
+  const { orders } = useOrderHistory();
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const router = useRouter();
   const pathname = usePathname();
+
+  const hasOrderUpdate = orders.some(order => order.hasUpdate);
 
   const showBackButton = ![
     '/',
@@ -59,10 +63,15 @@ export function PageHeader({ title, subtitle, showCart = false }: PageHeaderProp
             </div>
           )}
           <div className="relative">
-            <Button variant="ghost" size="icon" disabled>
-              <Bell className="h-5 w-5" />
-              <span className="sr-only">Notifications</span>
+            <Button variant="ghost" size="icon" asChild>
+                <Link href="/orders">
+                    <Bell className="h-5 w-5" />
+                    <span className="sr-only">Notifications</span>
+                </Link>
             </Button>
+            {hasOrderUpdate && (
+                <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500"></span>
+            )}
           </div>
         </div>
       </div>
