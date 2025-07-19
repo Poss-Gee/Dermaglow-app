@@ -90,26 +90,25 @@ export default function CartPage() {
                     ))}
                   </TableBody>
                 </Table>
-                 <div className="flex justify-end pt-4">
+                 <div className="flex justify-end pt-4 border-t">
                     <Button variant="outline" size="sm" onClick={clearCart}>
                         <XCircle className="mr-2"/>
                         Clear Cart
                     </Button>
                 </div>
+
+                <div className="flex flex-col items-stretch gap-4 pt-4 border-t">
+                    <div className="flex justify-between font-bold text-lg">
+                            <span>Subtotal</span>
+                            <span>GH₵{subtotal.toFixed(2)}</span>
+                        </div>
+                    <Button size="lg" className="w-full" asChild>
+                        <Link href="/checkout">Proceed to Checkout</Link>
+                    </Button>
+                </div>
               </div>
             )}
           </CardContent>
-          {cart.length > 0 && (
-            <CardFooter className="flex flex-col items-stretch gap-4 pt-4 border-t">
-               <div className="flex justify-between font-bold text-lg">
-                    <span>Subtotal</span>
-                    <span>GH₵{subtotal.toFixed(2)}</span>
-                </div>
-              <Button size="lg" className="w-full" asChild>
-                <Link href="/checkout">Proceed to Checkout</Link>
-              </Button>
-            </CardFooter>
-          )}
         </Card>
       </div>
     </>
