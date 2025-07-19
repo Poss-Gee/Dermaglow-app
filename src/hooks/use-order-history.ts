@@ -6,6 +6,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import type { CartItem } from './use-cart';
 import { sendOrderUpdateEmail } from '@/ai/flows/send-order-update-email';
 import { useUserProfile } from './use-user-profile';
+import { toast } from './use-toast';
 
 export interface Order {
     id: string;
@@ -39,29 +40,55 @@ export const useOrderHistory = create<OrderHistoryState>()(
             orders: [order, ...state.orders]
         }));
       },
-      updateOrderStatus: (orderId, status) => {
+      updateOrderStatus: async (orderId, status) => {
         const orderToUpdate = get().orders.find(o => o.id === orderId);
 
         if (!orderToUpdate) return;
         
-        // Check if the user is a merchant before trying to send an email.
         const { isMerchantMode } = useUserProfile.getState().profile;
+        let emailSent = false;
+        let emailError: string | undefined;
 
         if (isMerchantMode) {
-            // Trigger the simulated email notification
-            sendOrderUpdateEmail({
-                orderId: orderToUpdate.id,
-                status: status,
-                // In a real app, this email would come from the order's user account
-                // but for now we'll use the one in the shipping address.
-                recipientEmail: 'customer@example.com' // Placeholder email
-            }).catch(console.error); // Log errors but don't block the UI update
+            try {
+                const result = await sendOrderUpdateEmail({
+                    orderId: orderToUpdate.id,
+                    status: status,
+                    recipientEmail: 'customer@example.com' // Placeholder email
+                });
+                if (result.success) {
+                    emailSent = true;
+                } else {
+                    emailError = result.error;
+                }
+            } catch (err) {
+                console.error("Caught error sending email:", err);
+                emailError = err instanceof Error ? err.message : "An unexpected error occurred."
+            }
         }
-
 
         set((state) => ({
             orders: state.orders.map(o => o.id === orderId ? {...o, status, hasUpdate: true} : o)
-        }))
+        }));
+
+        toast({
+            title: `Order status updated to "${status}"`,
+        });
+
+        if (isMerchantMode) {
+            if (emailSent) {
+                toast({
+                    title: "Email Notification Sent",
+                    description: `An update email was sent to customer@example.com.`,
+                });
+            } else {
+                toast({
+                    variant: "destructive",
+                    title: "Email Notification Failed",
+                    description: emailError || "Could not send email. Check server configuration.",
+                });
+            }
+        }
       },
       markOrderAsSeen: (orderId: string) => {
         set((state) => ({
