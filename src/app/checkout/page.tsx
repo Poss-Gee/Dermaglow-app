@@ -51,7 +51,13 @@ export default function CheckoutPage() {
       items: cart,
       total: subtotal,
       status: 'Processing' as const,
-      shippingAddress: data,
+      shippingAddress: {
+        name: data.name,
+        address: data.address,
+        phone: data.phone,
+      },
+      paymentMethod: data.paymentMethod,
+      hasUpdate: false,
     };
     
     addOrder(newOrder);

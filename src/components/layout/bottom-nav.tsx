@@ -7,6 +7,7 @@ import { Home, Camera, MessageCircle, ShoppingBag, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/hooks/use-cart";
 import { Badge } from "../ui/badge";
+import { useOrderHistory } from "@/hooks/use-order-history";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -19,13 +20,22 @@ const navLinks = [
 export function BottomNav() {
   const pathname = usePathname();
   const { cart } = useCart();
+  const { orders } = useOrderHistory();
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const hasOrderUpdate = orders.some(order => order.hasUpdate);
 
   return (
     <nav className="fixed bottom-0 left-1/2 z-50 h-20 w-full max-w-md -translate-x-1/2 border-t bg-card/95 backdrop-blur-sm">
       <div className="grid h-full grid-cols-5">
         {navLinks.map((link) => {
-          const isActive = pathname === link.href || (link.href === "/products" && pathname === "/cart");
+          const isActive = pathname.startsWith(link.href) && (link.href !== '/' || pathname === '/');
+          
+          // Special case for cart to highlight products tab
+          if (link.href === "/products" && pathname.startsWith("/cart")) {
+            // This is already handled by startsWith, but let's be explicit
+          }
+          
           return (
             <Link
               key={link.href}
@@ -42,6 +52,9 @@ export function BottomNav() {
               <span className="sr-only">{link.label}</span>
                {link.href === "/products" && itemCount > 0 && (
                 <Badge className="absolute top-1 right-3 h-5 w-5 justify-center p-0 bg-red-500 text-white border-none">{itemCount}</Badge>
+              )}
+              {link.href === "/profile" && hasOrderUpdate && (
+                 <span className="absolute top-2 right-4 h-2 w-2 rounded-full bg-red-500"></span>
               )}
             </Link>
           );

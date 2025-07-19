@@ -16,12 +16,15 @@ export interface Order {
         address: string;
         phone: string;
     };
+    paymentMethod: 'momo' | 'card' | 'cod';
+    hasUpdate?: boolean;
 }
 
 interface OrderHistoryState {
     orders: Order[];
     addOrder: (order: Order) => void;
     updateOrderStatus: (orderId: string, status: Order['status']) => void;
+    markAllOrdersAsSeen: () => void;
 }
 
 export const useOrderHistory = create<OrderHistoryState>()(
@@ -35,7 +38,12 @@ export const useOrderHistory = create<OrderHistoryState>()(
       },
       updateOrderStatus: (orderId, status) => {
         set((state) => ({
-            orders: state.orders.map(o => o.id === orderId ? {...o, status} : o)
+            orders: state.orders.map(o => o.id === orderId ? {...o, status, hasUpdate: true} : o)
+        }))
+      },
+      markAllOrdersAsSeen: () => {
+        set((state) => ({
+            orders: state.orders.map(o => ({...o, hasUpdate: false}))
         }))
       }
     }),
@@ -47,4 +55,4 @@ export const useOrderHistory = create<OrderHistoryState>()(
 );
 
 // Export a standalone function for updating status
-export const { updateOrderStatus } = useOrderHistory.getState();
+export const { updateOrderStatus, markAllOrdersAsSeen } = useOrderHistory.getState();
