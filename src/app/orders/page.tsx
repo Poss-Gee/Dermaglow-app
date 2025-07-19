@@ -1,17 +1,18 @@
 
 "use client";
 
-import { useOrderHistory, updateOrderStatus } from "@/hooks/use-order-history";
+import { useOrderHistory, updateOrderStatus, Order } from "@/hooks/use-order-history";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, ShoppingBag, Truck, CheckCheck, XCircle } from "lucide-react";
+import { Package, ShoppingBag, Truck, CheckCheck, XCircle, MoreVertical } from "lucide-react";
 import Image from "next/image";
 import { format } from 'date-fns';
 import { Badge } from "@/components/ui/badge";
 import { useUserProfile } from "@/hooks/use-user-profile";
-import { Separator } from "@/components/ui/separator";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+
 
 const statusColors: Record<Order['status'], string> = {
   Processing: "bg-yellow-500",
@@ -77,17 +78,25 @@ export default function OrdersPage() {
               </CardContent>
               <CardFooter className="flex justify-between items-center bg-muted/50 p-4">
                 {isMerchantMode ? (
-                     <div className="flex gap-2 flex-wrap">
-                        <Button size="sm" variant="outline" onClick={() => updateOrderStatus(order.id, 'Shipped')} disabled={order.status === 'Shipped' || order.status === 'Delivered'}>
-                            <Truck /> Ship
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => updateOrderStatus(order.id, 'Delivered')} disabled={order.status === 'Delivered'}>
-                            <CheckCheck /> Deliver
-                        </Button>
-                         <Button size="sm" variant="destructive" onClick={() => updateOrderStatus(order.id, 'Cancelled')} disabled={order.status === 'Cancelled'}>
-                            <XCircle /> Cancel
-                        </Button>
-                     </div>
+                     <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">Update Status <MoreVertical className="ml-2"/></Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Processing')}>
+                            <Package className="mr-2"/> Processing
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Shipped')}>
+                            <Truck className="mr-2"/> Shipped
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Delivered')}>
+                            <CheckCheck className="mr-2"/> Delivered
+                        </DropdownMenuItem>
+                         <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Cancelled')} className="text-destructive">
+                            <XCircle className="mr-2"/> Cancelled
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                 ) : (
                      <Button variant="outline" size="sm" asChild>
                         <Link href={`/orders/${order.id}`}>
