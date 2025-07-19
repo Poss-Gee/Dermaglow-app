@@ -34,6 +34,11 @@ export default function CheckoutPage() {
 
   const methods = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
+    defaultValues: {
+      name: '',
+      address: '',
+      phone: '',
+    }
   });
   const { control, handleSubmit, formState: { errors } } = methods;
 
