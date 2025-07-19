@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { ChevronRight, Cog, Bell, Moon, Shield, Package, Edit, LineChart } from 'lucide-react';
+import { ChevronRight, Cog, Bell, Moon, Shield, Package, Edit, LineChart, Briefcase } from 'lucide-react';
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -17,8 +17,8 @@ import { useRouter } from 'next/navigation';
 
 export function UserProfile() {
   const router = useRouter();
-  const { profile } = useUserProfile();
-  const { name, email, skinType, profileImage } = profile;
+  const { profile, toggleMerchantMode } = useUserProfile();
+  const { name, email, skinType, profileImage, isMerchantMode } = profile;
   const { scans } = useScanHistory();
   const { orders } = useOrderHistory();
   const { theme, setTheme } = useTheme();
@@ -93,13 +93,22 @@ export function UserProfile() {
                  onCheckedChange={setNotificationsEnabled} 
                />
                {mounted && (
-                 <SettingItem 
-                    icon={Moon} 
-                    text="Dark Mode" 
-                    isSwitch={true} 
-                    checked={theme === 'dark'} 
-                    onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')} 
-                  />
+                 <>
+                    <SettingItem 
+                        icon={Moon} 
+                        text="Dark Mode" 
+                        isSwitch={true} 
+                        checked={theme === 'dark'} 
+                        onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')} 
+                    />
+                    <SettingItem
+                        icon={Briefcase}
+                        text="Merchant Mode"
+                        isSwitch={true}
+                        checked={isMerchantMode}
+                        onCheckedChange={toggleMerchantMode}
+                    />
+                 </>
                )}
             </CardContent>
           </Card>
