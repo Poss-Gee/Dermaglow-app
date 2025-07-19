@@ -2,7 +2,7 @@
 "use client";
 
 import { useParams, useRouter } from 'next/navigation';
-import { useOrderHistory, Order, markOrderAsSeen } from '@/hooks/use-order-history';
+import { useOrderHistory, markOrderAsSeen } from '@/hooks/use-order-history';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -23,24 +23,27 @@ export default function OrderDetailsPage() {
   const order = orders.find(o => o.id === orderId);
   
   useEffect(() => {
-    if(order) {
+    // Only mark as seen if the order exists and has a pending update.
+    // This prevents an infinite re-render loop.
+    if(order?.hasUpdate) {
         markOrderAsSeen(order.id);
     }
-  }, [order])
+  }, [order, orderId])
 
   if (!order) {
     return (
       <div className="p-4">
-        <Alert variant="destructive">
+        <PageHeader title="Order Not Found" showBackButton backHref="/orders" />
+        <Alert variant="destructive" className="mt-4">
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Order Not Found</AlertTitle>
           <AlertDescription>
             The order you are looking for does not exist or could not be found.
           </AlertDescription>
         </Alert>
-        <Button onClick={() => router.push('/orders')} className="mt-4">
+        <Button onClick={() => router.push('/orders')} className="mt-4 w-full">
             <ArrowLeft className="mr-2" />
-            Back to Orders
+            Back to All Orders
         </Button>
       </div>
     );
@@ -95,7 +98,7 @@ export default function OrderDetailsPage() {
             </div>
             <div>
               <h4 className="font-semibold">Total Amount</h4>
-              <p className="text-muted-foreground font-bold text-lg">GH₵{order.total.toFixed(2)}</p>
+              <p className="font-bold text-lg">GH₵{order.total.toFixed(2)}</p>
             </div>
           </CardContent>
         </Card>
