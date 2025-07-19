@@ -13,19 +13,25 @@ interface ProgressChartProps {
 export function ProgressChart({ data }: ProgressChartProps) {
   const chartData = useMemo(() => {
     // Reverse the data to show oldest to newest, and format for the chart
-    return data.slice().reverse().map(scan => ({
-      date: format(new Date(scan.date), 'MMM d'),
-      // For simplicity, we track the confidence of the *first* issue found.
-      // A more complex implementation could track multiple issues.
-      [scan.issues[0] || 'Health Score']: scan.confidenceLevels[0] || 0,
-    }));
+    return data.slice().reverse().map(scan => {
+        const issueName = scan.issues && scan.issues.length > 0 ? scan.issues[0] : 'Health Score';
+        const confidenceValue = scan.confidenceLevels && scan.confidenceLevels.length > 0 ? scan.confidenceLevels[0] : 0;
+        return {
+            date: format(new Date(scan.date), 'MMM d'),
+            // For simplicity, we track the confidence of the *first* issue found.
+            // A more complex implementation could track multiple issues.
+            [issueName]: confidenceValue,
+        }
+    });
   }, [data]);
 
   const uniqueKeys = useMemo(() => {
     const keys = new Set<string>();
     data.forEach(scan => {
-        if (scan.issues[0]) {
+        if (scan.issues && scan.issues.length > 0) {
             keys.add(scan.issues[0]);
+        } else {
+            keys.add('Health Score');
         }
     });
     return Array.from(keys);
