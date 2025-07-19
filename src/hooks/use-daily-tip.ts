@@ -30,12 +30,9 @@ export const useDailyTipStore = create<DailyTipState>()(
       loading: true,
       error: null,
       fetchTipIfNeeded: async (currentSkinType) => {
-        const { tip, timestamp, skinType, loading } = get();
+        const { tip, timestamp, skinType } = get();
         const now = Date.now();
 
-        // If already loading, don't fetch again
-        if (loading && !tip) return;
-        
         // Check for a valid, non-expired cached tip
         if (tip && timestamp && skinType === currentSkinType && (now - timestamp < TIP_CACHE_DURATION)) {
           set({ loading: false });
