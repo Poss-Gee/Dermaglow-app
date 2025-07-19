@@ -2,14 +2,15 @@
 'use server';
 
 /**
- * @fileOverview A flow to simulate sending an order update email.
+ * @fileOverview A flow to send a real order update email using Nodemailer.
  *
- * - sendOrderUpdateEmail - Simulates sending an email notification.
+ * - sendOrderUpdateEmail - Sends an email notification to a customer.
  * - SendOrderUpdateEmailInput - The input type for the flow.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import nodemailer from 'nodemailer';
 
 const SendOrderUpdateEmailInputSchema = z.object({
   orderId: z.string().describe("The ID of the order that was updated."),
@@ -26,34 +27,51 @@ const sendOrderUpdateEmailFlow = ai.defineFlow(
   {
     name: 'sendOrderUpdateEmailFlow',
     inputSchema: SendOrderUpdateEmailInputSchema,
-    outputSchema: z.object({ success: z.boolean() }),
+    outputSchema: z.object({ success: z.boolean(), error: z.string().optional() }),
   },
   async ({ orderId, status, recipientEmail }) => {
-    // In a real application, you would integrate with an email service
-    // like SendGrid, Mailgun, or AWS SES here.
-    // For this prototype, we'll just log the action to the console
-    // to simulate that an email has been sent.
     
-    console.log(`
-      ===============================================
-      SIMULATING EMAIL NOTIFICATION
-      -----------------------------------------------
-      To: ${recipientEmail}
-      From: DermAssist AI <noreply@dermassist.ai>
-      Subject: Your Order #${orderId.slice(-6)} has been updated!
-      
-      Hi there,
-      
-      This is a notification to let you know that the status of your order
-      #${orderId.slice(-6)} is now: ${status.toUpperCase()}.
-      
-      You can view your order details here: /orders/${orderId}
-      
-      Thank you for shopping with us!
-      ===============================================
-    `);
-    
-    // We'll always return success in this simulation.
-    return { success: true };
+    // Check for email configuration in environment variables
+    if (!process.env.EMAIL_HOST || !process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        console.error("Email service is not configured. Please set EMAIL_HOST, EMAIL_USER, and EMAIL_PASS in your .env file.");
+        return { success: false, error: "Email service not configured on the server." };
+    }
+
+    // Create a transporter object using SMTP transport
+    const transporter = nodemailer.createTransport({
+        host: process.env.EMAIL_HOST,
+        port: Number(process.env.EMAIL_PORT) || 587,
+        secure: (process.env.EMAIL_PORT === '465'), // true for 465, false for other ports
+        auth: {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASS,
+        },
+    });
+
+    const emailHtml = `
+      <div style="font-family: sans-serif; line-height: 1.6;">
+        <h2>Order Update</h2>
+        <p>Hi there,</p>
+        <p>This is a notification to let you know that the status of your order <strong>#${orderId.slice(-6)}</strong> is now: <strong>${status.toUpperCase()}</strong>.</p>
+        <p>Thank you for shopping with us!</p>
+        <p><em>- The DermAssist AI Team</em></p>
+      </div>
+    `;
+
+    try {
+        const info = await transporter.sendMail({
+            from: `"DermAssist AI" <${process.env.EMAIL_USER}>`,
+            to: recipientEmail,
+            subject: `Your DermAssist AI Order #${orderId.slice(-6)} has been updated!`,
+            html: emailHtml,
+        });
+
+        console.log("Message sent: %s", info.messageId);
+        return { success: true };
+
+    } catch (error) {
+        console.error("Error sending email:", error);
+        return { success: false, error: "Failed to send email." };
+    }
   }
 );
