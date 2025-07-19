@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Search, ShoppingCart, Star } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
+import { useWishlist } from "@/hooks/use-wishlist";
+import { cn } from "@/lib/utils";
 
 const products = [
   {
@@ -18,7 +20,7 @@ const products = [
     reviews: 1250,
     price: 150.00,
     oldPrice: 180.00,
-    image: "https://placehold.co/400x400.png?text=1",
+    image: "https://placehold.co/400x400.png",
     hint: "cleanser bottle",
     isRecommended: true,
   },
@@ -29,7 +31,7 @@ const products = [
     rating: 4.6,
     reviews: 3450,
     price: 75.00,
-    image: "https://placehold.co/400x400.png?text=2",
+    image: "https://placehold.co/400x400.png",
     hint: "serum bottle",
     isRecommended: true,
   },
@@ -40,7 +42,7 @@ const products = [
     rating: 4.9,
     reviews: 2800,
     price: 220.00,
-    image: "https://placehold.co/400x400.png?text=3",
+    image: "https://placehold.co/400x400.png",
     hint: "sunscreen tube",
     isRecommended: false,
   },
@@ -52,7 +54,7 @@ const products = [
     reviews: 1900,
     price: 300.00,
     oldPrice: 350.00,
-    image: "https://placehold.co/400x400.png?text=4",
+    image: "https://placehold.co/400x400.png",
     hint: "cream jar",
     isRecommended: false,
   },
@@ -63,7 +65,7 @@ const products = [
     rating: 4.5,
     reviews: 1100,
     price: 480.00,
-    image: "https://placehold.co/400x400.png?text=5",
+    image: "https://placehold.co/400x400.png",
     hint: "facial mask",
     isRecommended: true,
   },
@@ -74,7 +76,7 @@ const products = [
     rating: 4.6,
     reviews: 2200,
     price: 200.00,
-    image: "https://placehold.co/400x400.png?text=6",
+    image: "https://placehold.co/400x400.png",
     hint: "toner bottle",
     isRecommended: false,
   },
@@ -85,7 +87,7 @@ const products = [
     rating: 4.8,
     reviews: 1500,
     price: 500.00,
-    image: "https://placehold.co/400x400.png?text=7",
+    image: "https://placehold.co/400x400.png",
     hint: "luxury serum",
     isRecommended: true,
   },
@@ -96,7 +98,7 @@ const products = [
     rating: 4.9,
     reviews: 4100,
     price: 250.00,
-    image: "https://placehold.co/400x400.png?text=8",
+    image: "https://placehold.co/400x400.png",
     hint: "clear sunscreen",
     isRecommended: false,
   },
@@ -107,7 +109,7 @@ const products = [
     rating: 4.4,
     reviews: 1800,
     price: 180.00,
-    image: "https://placehold.co/400x400.png?text=9",
+    image: "https://placehold.co/400x400.png",
     hint: "skincare set",
     isRecommended: false,
   },
@@ -118,7 +120,7 @@ const products = [
     rating: 4.7,
     reviews: 2500,
     price: 450.00,
-    image: "https://placehold.co/400x400.png?text=10",
+    image: "https://placehold.co/400x400.png",
     hint: "luxury cream",
     isRecommended: true,
   },
@@ -129,7 +131,7 @@ const products = [
     rating: 4.6,
     reviews: 1950,
     price: 220.00,
-    image: "https://placehold.co/400x400.png?text=11",
+    image: "https://placehold.co/400x400.png",
     hint: "green cleanser",
     isRecommended: false,
   },
@@ -140,7 +142,7 @@ const products = [
     rating: 4.8,
     reviews: 1300,
     price: 430.00,
-    image: "https://placehold.co/400x400.png?text=12",
+    image: "https://placehold.co/400x400.png",
     hint: "face oil",
     isRecommended: true,
   },
@@ -151,7 +153,7 @@ const products = [
     rating: 4.7,
     reviews: 3200,
     price: 190.00,
-    image: "https://placehold.co/400x400.png?text=13",
+    image: "https://placehold.co/400x400.png",
     hint: "exfoliant liquid",
     isRecommended: true,
   },
@@ -162,7 +164,7 @@ const products = [
     rating: 4.5,
     reviews: 1600,
     price: 230.00,
-    image: "https://placehold.co/400x400.png?text=14",
+    image: "https://placehold.co/400x400.png",
     hint: "gentle cleanser",
     isRecommended: false,
   },
@@ -174,7 +176,7 @@ const products = [
     reviews: 980,
     price: 600.00,
     oldPrice: 650.00,
-    image: "https://placehold.co/400x400.png?text=15",
+    image: "https://placehold.co/400x400.png",
     hint: "red serum",
     isRecommended: false,
   },
@@ -185,7 +187,7 @@ const products = [
     rating: 4.7,
     reviews: 2900,
     price: 250.00,
-    image: "https://placehold.co/400x400.png?text=16",
+    image: "https://placehold.co/400x400.png",
     hint: "pink gel cream",
     isRecommended: true,
   },
@@ -196,7 +198,7 @@ const products = [
     rating: 4.5,
     reviews: 1850,
     price: 90.00,
-    image: "https://placehold.co/400x400.png?text=17",
+    image: "https://placehold.co/400x400.png",
     hint: "clay mask",
     isRecommended: false,
   },
@@ -207,7 +209,7 @@ const products = [
     rating: 4.8,
     reviews: 5500,
     price: 130.00,
-    image: "https://placehold.co/400x400.png?text=18",
+    image: "https://placehold.co/400x400.png",
     hint: "lip mask",
     isRecommended: false,
   },
@@ -218,7 +220,7 @@ const products = [
     rating: 4.7,
     reviews: 1750,
     price: 210.00,
-    image: "https://placehold.co/400x400.png?text=19",
+    image: "https://placehold.co/400x400.png",
     hint: "repair cream",
     isRecommended: true,
   },
@@ -229,7 +231,7 @@ const products = [
     rating: 4.6,
     reviews: 850,
     price: 1100.00,
-    image: "https://placehold.co/400x400.png?text=20",
+    image: "https://placehold.co/400x400.png",
     hint: "essence bottle",
     isRecommended: false,
   },
@@ -239,6 +241,7 @@ const products = [
 export function ProductGrid() {
   const [searchTerm, setSearchTerm] = useState("");
   const { addToCart } = useCart();
+  const { wishlist, toggleWishlist } = useWishlist();
 
   const filteredProducts = products.filter(
     (product) =>
@@ -263,57 +266,69 @@ export function ProductGrid() {
         </div>
       
       <div className="px-4 grid grid-cols-2 gap-4 pb-4">
-        {filteredProducts.map((product) => (
-          <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border">
-            <div className="relative">
-              <Image
-                src={product.image}
-                alt={product.name}
-                width={200}
-                height={200}
-                className="w-full h-auto aspect-square object-cover"
-                data-ai-hint={product.hint}
-              />
-              {product.isRecommended && (
-                <Badge className="absolute top-2 left-2 bg-green-500 text-white border-none">Recommended</Badge>
-              )}
-               <Button size="icon" variant="ghost" className="absolute top-2 right-2 h-8 w-8 bg-black/20 hover:bg-black/40 rounded-full">
-                <Heart className="w-4 h-4 text-white" />
-              </Button>
-            </div>
-            <div className="p-3">
-              <p className="text-xs text-muted-foreground">{product.brand}</p>
-              <h3 className="font-semibold truncate">{product.name}</h3>
-              <div className="flex items-center gap-1 text-sm my-1">
-                <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                <span>{product.rating}</span>
-                <span className="text-muted-foreground">({product.reviews})</span>
-              </div>
-              <div className="flex items-baseline gap-2 mb-2">
-                <p className="text-lg font-bold text-primary">GH₵{product.price.toFixed(2)}</p>
-                {product.oldPrice && (
-                  <p className="text-sm text-muted-foreground line-through">GH₵{product.oldPrice.toFixed(2)}</p>
+        {filteredProducts.map((product) => {
+          const isInWishlist = wishlist.some((item) => item.id === product.id);
+          return (
+            <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border">
+              <div className="relative">
+                <Image
+                  src={product.image}
+                  alt={product.name}
+                  width={200}
+                  height={200}
+                  className="w-full h-auto aspect-square object-cover"
+                  data-ai-hint={product.hint}
+                />
+                {product.isRecommended && (
+                  <Badge className="absolute top-2 left-2 bg-green-500 text-white border-none">Recommended</Badge>
                 )}
+                 <Button 
+                    size="icon" 
+                    variant="ghost" 
+                    className="absolute top-2 right-2 h-8 w-8 bg-black/20 hover:bg-black/40 rounded-full"
+                    onClick={() => toggleWishlist({
+                      id: product.id,
+                      name: product.name,
+                      price: product.price,
+                      image: product.image,
+                      quantity: 1, // Wishlist doesn't need quantity, but matches CartItem
+                    })}
+                  >
+                  <Heart className={cn("w-4 h-4 text-white", isInWishlist && "fill-red-500 text-red-500")} />
+                </Button>
               </div>
-              <Button 
-                className="w-full" 
-                onClick={() => addToCart({
-                    id: product.id,
-                    name: product.name,
-                    price: product.price,
-                    image: product.image,
-                    quantity: 1,
-                })}
-              >
-                <ShoppingCart className="mr-2 h-4 w-4" />
-                Add to Cart
-              </Button>
+              <div className="p-3">
+                <p className="text-xs text-muted-foreground">{product.brand}</p>
+                <h3 className="font-semibold truncate">{product.name}</h3>
+                <div className="flex items-center gap-1 text-sm my-1">
+                  <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                  <span>{product.rating}</span>
+                  <span className="text-muted-foreground">({product.reviews})</span>
+                </div>
+                <div className="flex items-baseline gap-2 mb-2">
+                  <p className="text-lg font-bold text-primary">GH₵{product.price.toFixed(2)}</p>
+                  {product.oldPrice && (
+                    <p className="text-sm text-muted-foreground line-through">GH₵{product.oldPrice.toFixed(2)}</p>
+                  )}
+                </div>
+                <Button 
+                  className="w-full" 
+                  onClick={() => addToCart({
+                      id: product.id,
+                      name: product.name,
+                      price: product.price,
+                      image: product.image,
+                      quantity: 1,
+                  })}
+                >
+                  <ShoppingCart className="mr-2 h-4 w-4" />
+                  Add to Cart
+                </Button>
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   );
 }
-
-    
