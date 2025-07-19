@@ -12,24 +12,25 @@ interface PageHeaderProps {
   title: string;
   subtitle?: string;
   showCart?: boolean;
+  showBackButton?: boolean;
+  backHref?: string;
 }
 
-export function PageHeader({ title, subtitle, showCart = false }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, showCart = false, showBackButton = false, backHref }: PageHeaderProps) {
   const { cart } = useCart();
   const { orders } = useOrderHistory();
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const router = useRouter();
-  const pathname = usePathname();
 
   const hasOrderUpdate = orders.some(order => order.hasUpdate);
 
-  const showBackButton = ![
-    '/',
-    '/scan',
-    '/chat',
-    '/products',
-    '/profile'
-  ].includes(pathname);
+  const handleBack = () => {
+    if (backHref) {
+      router.push(backHref);
+    } else {
+      router.back();
+    }
+  };
 
 
   return (
@@ -37,7 +38,7 @@ export function PageHeader({ title, subtitle, showCart = false }: PageHeaderProp
       <div className="container mx-auto flex max-w-md items-center justify-between px-4">
         <div className="flex items-center gap-3">
             {showBackButton && (
-              <Button variant="ghost" size="icon" onClick={() => router.back()}>
+              <Button variant="ghost" size="icon" onClick={handleBack}>
                 <ArrowLeft className="h-5 w-5" />
               </Button>
             )}

@@ -2,7 +2,7 @@
 "use client";
 
 import { useParams, useRouter } from 'next/navigation';
-import { useOrderHistory, Order } from '@/hooks/use-order-history';
+import { useOrderHistory, Order, markOrderAsSeen } from '@/hooks/use-order-history';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -12,6 +12,7 @@ import { AlertTriangle, ArrowLeft, Home, Package2 } from 'lucide-react';
 import { format } from 'date-fns';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useEffect } from 'react';
 
 export default function OrderDetailsPage() {
   const router = useRouter();
@@ -20,6 +21,12 @@ export default function OrderDetailsPage() {
   const orderId = params.id as string;
 
   const order = orders.find(o => o.id === orderId);
+  
+  useEffect(() => {
+    if(order) {
+        markOrderAsSeen(order.id);
+    }
+  }, [order])
 
   if (!order) {
     return (
@@ -41,7 +48,7 @@ export default function OrderDetailsPage() {
 
   return (
     <>
-      <PageHeader title={`Order #${order.id.slice(-6)}`} />
+      <PageHeader title={`Order #${order.id.slice(-6)}`} showBackButton backHref="/orders" />
       <div className="p-4 space-y-6">
         <Card>
           <CardHeader>

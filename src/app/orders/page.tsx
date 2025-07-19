@@ -131,12 +131,17 @@ export default function OrdersPage() {
                         </DropdownMenuContent>
                         </DropdownMenu>
                     ) : (
-                        <Button variant="outline" size="sm" asChild>
-                            <Link href={`/orders/${order.id}`}>
-                                <Package className="mr-2"/>
-                                Track Order
-                            </Link>
-                        </Button>
+                        <div className="relative">
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={`/orders/${order.id}`}>
+                                    <Package className="mr-2"/>
+                                    Track Order
+                                </Link>
+                            </Button>
+                            {order.hasUpdate && (
+                                <Badge className="absolute -top-2 -right-2 bg-blue-500 text-white animate-pulse border-none">Updated</Badge>
+                            )}
+                        </div>
                     )}
                     <div className="text-right">
                         <p className="text-muted-foreground text-sm">Total</p>
