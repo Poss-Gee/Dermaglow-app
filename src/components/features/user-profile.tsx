@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { ChevronRight, Cog, Bell, Moon, Shield, Package, Edit } from 'lucide-react';
+import { ChevronRight, Cog, Bell, Moon, Shield, Package, Edit, LineChart } from 'lucide-react';
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -79,6 +79,9 @@ export function UserProfile() {
           <h2 className="px-4 mb-2 text-lg font-semibold">Account</h2>
           <Card>
             <CardContent className="p-0 divide-y divide-border">
+               <Link href="/progress" passHref>
+                  <SettingItem icon={LineChart} text="View Progress" />
+               </Link>
                <Link href="/orders" passHref>
                   <SettingItem icon={Package} text="My Orders" />
                </Link>

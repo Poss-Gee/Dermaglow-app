@@ -1,3 +1,4 @@
+
 "use client";
 
 import { create } from 'zustand';
@@ -11,6 +12,9 @@ export interface ScanResult {
     confidence: number;
     imagePreview: string; // Data URI of the preview image
     analysis: AnalyzeSkinOutput;
+    // Add these from the analysis output for charting
+    issues: string[];
+    confidenceLevels: number[];
 }
 
 interface ScanHistoryState {

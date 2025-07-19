@@ -181,7 +181,9 @@ export function SkinAnalyzer() {
           mainIssue: result.issues[0],
           confidence: result.confidenceLevels[0],
           imagePreview: preview,
-          analysis: result
+          analysis: result,
+          issues: result.issues,
+          confidenceLevels: result.confidenceLevels,
         });
       }
 
