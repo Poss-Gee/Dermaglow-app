@@ -22,13 +22,13 @@ const statusColors: Record<Order['status'], string> = {
   Cancelled: "bg-red-500",
 };
 
-const paymentIcons: Record<Order['paymentMethod'], React.ElementType> = {
+const paymentIcons: Record<NonNullable<Order['paymentMethod']>, React.ElementType> = {
     momo: Smartphone,
     card: CreditCard,
     cod: Truck
 }
 
-const paymentLabels: Record<Order['paymentMethod'], string> = {
+const paymentLabels: Record<NonNullable<Order['paymentMethod']>, string> = {
     momo: 'Mobile Money',
     card: 'Card',
     cod: 'Cash on Delivery'
@@ -64,7 +64,7 @@ export default function OrdersPage() {
           </Card>
         ) : (
           orders.map((order) => {
-             const PaymentIcon = paymentIcons[order.paymentMethod];
+             const PaymentIcon = order.paymentMethod ? paymentIcons[order.paymentMethod] : null;
              return (
                 <Card key={order.id}>
                 <CardHeader>
@@ -85,13 +85,15 @@ export default function OrdersPage() {
                                 <p className="text-xs text-muted-foreground">{order.shippingAddress.address}</p>
                                 <p className="text-xs text-muted-foreground">{order.shippingAddress.phone}</p>
                             </div>
-                            <div>
-                                <h4 className="font-semibold mb-1">Payment Method</h4>
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                    <PaymentIcon className="h-4 w-4" />
-                                    <span>{paymentLabels[order.paymentMethod]}</span>
+                            {order.paymentMethod && PaymentIcon && (
+                                <div>
+                                    <h4 className="font-semibold mb-1">Payment Method</h4>
+                                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                        <PaymentIcon className="h-4 w-4" />
+                                        <span>{paymentLabels[order.paymentMethod]}</span>
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                         </div>
                     )}
                     {order.items.map(item => (
