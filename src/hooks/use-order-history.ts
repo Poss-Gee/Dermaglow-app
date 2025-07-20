@@ -59,7 +59,8 @@ export const useOrderHistory = create<OrderHistoryState>()(
                     const result = await sendOrderUpdateEmail({
                         orderId: orderToUpdate.id,
                         status: status,
-                        recipientEmail: orderToUpdate.customerEmail
+                        recipientEmail: orderToUpdate.customerEmail,
+                        customerName: orderToUpdate.shippingAddress.name,
                     });
                     if (result.success) {
                         emailSent = true;
