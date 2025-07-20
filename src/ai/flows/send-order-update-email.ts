@@ -59,7 +59,7 @@ const sendOrderUpdateEmailFlow = ai.defineFlow(
           <p>We're so excited for you to receive your products and start your journey towards healthier, happier skin. You've made a great choice!</p>
           <p>You can view the full details of your order by visiting the "My Orders" section in the app.</p>
           <p style="margin-top: 25px;">Thank you for trusting us with your skincare needs.</p>
-          <p><em>- The DermaBot Ai Team (and Possi!)</em></p>
+          <p><em>- Possi Gee & the DermaBot Ai Team</em></p>
         </div>
       </div>
     `;
