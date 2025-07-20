@@ -59,7 +59,7 @@ const sendOrderUpdateEmailFlow = ai.defineFlow(
           <p>We're so excited for you to receive your products and start your journey towards healthier, happier skin. You've made a great choice!</p>
           <p>You can view the full details of your order by visiting the "My Orders" section in the app.</p>
           <p style="margin-top: 25px;">Thank you for trusting us with your skincare needs.</p>
-          <p><em>- The DermaBot Ai Team</em></p>
+          <p><em>- The DermaBot Ai Team (and Possi!)</em></p>
         </div>
       </div>
     `;
@@ -68,7 +68,7 @@ const sendOrderUpdateEmailFlow = ai.defineFlow(
         const info = await transporter.sendMail({
             from: `"DermaBot Ai" <${process.env.EMAIL_USER}>`,
             to: recipientEmail,
-            subject: `Update on your DermAssist AI Order #${orderId.slice(-6)}`,
+            subject: `Update on your DermaBot Ai Order #${orderId.slice(-6)}`,
             html: emailHtml,
         });
 
