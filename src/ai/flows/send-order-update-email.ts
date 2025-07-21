@@ -32,34 +32,58 @@ const sendOrderUpdateEmailFlow = ai.defineFlow(
   },
   async ({ orderId, status, recipientEmail, customerName }) => {
     
-    // Check for email configuration in environment variables
     if (!process.env.EMAIL_HOST || !process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
         console.error("Email service is not configured. Please set EMAIL_HOST, EMAIL_USER, and EMAIL_PASS in your .env file.");
         return { success: false, error: "Email service not configured on the server." };
     }
 
-    // Create a transporter object using SMTP transport
     const transporter = nodemailer.createTransport({
         host: process.env.EMAIL_HOST,
         port: Number(process.env.EMAIL_PORT) || 587,
-        secure: (process.env.EMAIL_PORT === '465'), // true for 465, false for other ports
+        secure: (process.env.EMAIL_PORT === '465'),
         auth: {
             user: process.env.EMAIL_USER,
             pass: process.env.EMAIL_PASS,
         },
     });
 
+    // Dynamic content based on order status
+    let subject = '';
+    let headline = '';
+    let message = '';
+    const formattedOrderId = `#${orderId.slice(-6)}`;
+
+    switch (status.toLowerCase()) {
+        case 'processing':
+            subject = `✅ Your DermaBot Ai Order ${formattedOrderId} is Confirmed!`;
+            headline = "Your Order is Confirmed!";
+            message = `<p>Thank you for your purchase, ${customerName}! We've received your order and our team is currently preparing your items with care. You're one step closer to amazing skin!</p><p>You'll receive another notification once your goodies have shipped.</p>`;
+            break;
+        case 'shipped':
+            subject = `🚚 Your DermaBot Ai Order ${formattedOrderId} is on its way!`;
+            headline = "Great News! Your Order Has Shipped!";
+            message = `<p>Get ready, ${customerName}! Your DermaBot Ai order is officially on its way to you.</p><p>You can track its journey in the "My Orders" section of the app. We can't wait for you to unbox your new skincare routine!</p>`;
+            break;
+        case 'delivered':
+            subject = `🎉 Your DermaBot Ai Order ${formattedOrderId} has been Delivered!`;
+            headline = "It's Arrived!";
+            message = `<p>Exciting news, ${customerName}! Your order has been delivered. We hope you love your new products as much as we do.</p><p>Thank you for letting us be a part of your skincare journey. Feel free to share your experience with us in the app!</p>`;
+            break;
+        default: // 'Cancelled' or other statuses
+            subject = `Update on your DermaBot Ai Order ${formattedOrderId}`;
+            headline = "An Update on Your Order";
+            message = `<p>Hi ${customerName},</p><p>This is your friendly neighborhood DermaBot with an update. The status of your order <strong>${formattedOrderId}</strong> is now: <strong>${status.toUpperCase()}</strong></p>`;
+    }
+
+
     const emailHtml = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'; line-height: 1.6; color: #333;">
         <div style="max-width: 600px; margin: 20px auto; padding: 20px; border: 1px solid #ddd; border-radius: 12px; background-color: #f9f9f9;">
-          <h2 style="color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px;">Great News About Your Order!</h2>
-          <p>Hi ${customerName},</p>
-          <p>This is your friendly neighborhood DermaBot with an exciting update. Your order <strong>#${orderId.slice(-6)}</strong> is on the move!</p>
-          <p style="font-size: 1.2em; font-weight: bold; margin: 20px 0; text-align: center;">New Status: <span style="padding: 8px 12px; background-color: #E6E6FA; border-radius: 8px;">${status.toUpperCase()}</span></p>
-          <p>We're so excited for you to receive your products and start your journey towards healthier, happier skin. You've made a great choice!</p>
-          <p>You can view the full details of your order by visiting the "My Orders" section in the app.</p>
+          <h2 style="color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px;">${headline}</h2>
+          ${message}
+          <p>You can always view the full details of your order by visiting the "My Orders" section in the app.</p>
           <p style="margin-top: 25px;">Thank you for trusting us with your skincare needs.</p>
-          <p><em>- Possi Gee & the DermaBot Ai Team</em></p>
+          <p><em>- Possi Gee &amp; the DermaBot Ai Team</em></p>
         </div>
       </div>
     `;
@@ -68,7 +92,7 @@ const sendOrderUpdateEmailFlow = ai.defineFlow(
         const info = await transporter.sendMail({
             from: `"DermaBot Ai" <${process.env.EMAIL_USER}>`,
             to: recipientEmail,
-            subject: `Update on your DermaBot Ai Order #${orderId.slice(-6)}`,
+            subject: subject,
             html: emailHtml,
         });
 
