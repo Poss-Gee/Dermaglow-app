@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -287,7 +288,7 @@ const allProducts = [
     rating: 4.7,
     reviews: 3200,
     price: 260.00,
-    image: "https://images.unsplash.com/photo-1621392672083-059942735234?q=80&w=400&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1621392672083-05994234?q=80&w=400&h=400&fit=crop",
     hint: "glowy sunscreen",
     isRecommended: true,
   },
@@ -362,13 +363,12 @@ export function ProductGrid() {
           const isInWishlist = wishlist.some((item) => item.id === product.id);
           return (
             <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border">
-              <div className="relative">
+              <div className="relative aspect-square w-full">
                 <Image
                   src={product.image}
                   alt={product.name}
-                  width={400}
-                  height={400}
-                  className="w-full h-auto aspect-square object-cover"
+                  fill
+                  className="object-cover"
                   data-ai-hint={product.hint}
                   loading="lazy"
                 />
@@ -435,3 +435,5 @@ export function ProductGrid() {
     </div>
   );
 }
+
+    
