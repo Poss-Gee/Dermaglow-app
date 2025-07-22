@@ -1,7 +1,5 @@
-
 "use client";
 
-import Image from "next/image";
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -364,13 +362,14 @@ export function ProductGrid() {
           return (
             <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border">
               <div className="relative">
-                <Image
+                <img
                   src={product.image}
                   alt={product.name}
                   width={400}
                   height={400}
                   className="w-full h-auto aspect-square object-cover"
                   data-ai-hint={product.hint}
+                  loading="lazy"
                 />
                 {product.isRecommended && (
                   <Badge className="absolute top-2 left-2 bg-green-500 text-white border-none">Recommended</Badge>
@@ -435,5 +434,3 @@ export function ProductGrid() {
     </div>
   );
 }
-
-    
