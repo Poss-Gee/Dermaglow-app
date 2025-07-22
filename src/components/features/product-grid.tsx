@@ -8,6 +8,7 @@ import { Heart, Search, ShoppingCart, Star, Loader2 } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { useWishlist } from "@/hooks/use-wishlist";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 const allProducts = [
   {
@@ -362,7 +363,7 @@ export function ProductGrid() {
           return (
             <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border">
               <div className="relative">
-                <img
+                <Image
                   src={product.image}
                   alt={product.name}
                   width={400}
