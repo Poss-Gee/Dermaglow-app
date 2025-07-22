@@ -104,6 +104,10 @@ export function ProductGrid() {
       <div className="px-4 grid grid-cols-2 gap-4 pb-4">
         {filteredProducts.map((product) => {
           const isInWishlist = wishlist.some((item) => item.id === product.id);
+          const discountPercentage = product.oldPrice && product.price < product.oldPrice 
+            ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
+            : 0;
+
           return (
             <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border flex flex-col group relative">
               <div className="relative aspect-square w-full">
@@ -137,8 +141,10 @@ export function ProductGrid() {
                       </AlertDialogContent>
                    </AlertDialog>
                 )}
-                {product.isRecommended && (
-                  <Badge className="absolute top-2 left-2 bg-green-500 text-white border-none">Recommended</Badge>
+                {discountPercentage > 0 && (
+                  <Badge className="absolute top-2 left-2 bg-red-500 text-white border-none">
+                    -{discountPercentage}%
+                  </Badge>
                 )}
                  <Button
                     size="icon"

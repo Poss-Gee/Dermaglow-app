@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { ChevronRight, Cog, Bell, Moon, Shield, Package, Edit, LineChart, Briefcase } from 'lucide-react';
+import { ChevronRight, Cog, Bell, Moon, Shield, Package, Edit, LineChart, Briefcase, Heart } from 'lucide-react';
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -107,6 +107,9 @@ export function UserProfile() {
                <Link href="/orders" passHref>
                   <SettingItem icon={Package} text={isMerchantMode ? "Manage Orders" : "My Orders"} />
                </Link>
+                <Link href="/wishlist" passHref>
+                  <SettingItem icon={Heart} text="My Wishlist" />
+                </Link>
                <SettingItem 
                  icon={Bell} 
                  text="Notifications" 
