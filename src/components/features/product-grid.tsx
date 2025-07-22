@@ -2,16 +2,16 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Search, ShoppingCart, Star } from "lucide-react";
+import { Heart, Search, ShoppingCart, Star, Loader2 } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { useWishlist } from "@/hooks/use-wishlist";
 import { cn } from "@/lib/utils";
 
-const products = [
+const allProducts = [
   {
     id: 1,
     brand: "CeraVe",
@@ -235,7 +235,66 @@ const products = [
     hint: "essence bottle",
     isRecommended: false,
   },
+  // --- Start of duplicated products for infinite scroll ---
+  {
+    id: 21,
+    brand: "CeraVe",
+    name: "Foaming Facial Cleanser",
+    rating: 4.7,
+    reviews: 1500,
+    price: 140.00,
+    image: "https://placehold.co/400x400/E6E6FA/333333.png",
+    hint: "foaming cleanser",
+    isRecommended: false,
+  },
+  {
+    id: 22,
+    brand: "The Ordinary",
+    name: "Hyaluronic Acid 2% + B5",
+    rating: 4.7,
+    reviews: 4200,
+    price: 85.00,
+    image: "https://placehold.co/400x400/E6E6FA/333333.png",
+    hint: "clear serum",
+    isRecommended: true,
+  },
+  {
+    id: 23,
+    brand: "La Roche-Posay",
+    name: "Toleriane Purifying Cleanser",
+    rating: 4.8,
+    reviews: 2100,
+    price: 160.00,
+    oldPrice: 190.00,
+    image: "https://placehold.co/400x400/E6E6FA/333333.png",
+    hint: "purifying cleanser",
+    isRecommended: false,
+  },
+   {
+    id: 24,
+    brand: "Glow Recipe",
+    name: "Avocado Melt Retinol Eye Cream",
+    rating: 4.5,
+    reviews: 1500,
+    price: 250.00,
+    image: "https://placehold.co/400x400/E6E6FA/333333.png",
+    hint: "eye cream",
+    isRecommended: true,
+  },
+  {
+    id: 25,
+    brand: "Supergoop!",
+    name: "Glowscreen SPF 40",
+    rating: 4.7,
+    reviews: 3200,
+    price: 260.00,
+    image: "https://placehold.co/400x400/E6E6FA/333333.png",
+    hint: "glowy sunscreen",
+    isRecommended: true,
+  },
 ];
+
+const PRODUCTS_PER_PAGE = 8;
 
 
 export function ProductGrid() {
@@ -243,11 +302,45 @@ export function ProductGrid() {
   const { addToCart } = useCart();
   const { wishlist, toggleWishlist } = useWishlist();
 
-  const filteredProducts = products.filter(
+  const [displayedProducts, setDisplayedProducts] = useState(allProducts.slice(0, PRODUCTS_PER_PAGE));
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+
+  const filteredProducts = displayedProducts.filter(
     (product) =>
       product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.brand.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  
+  const loadMoreProducts = useCallback(() => {
+    if (loading || !hasMore || searchTerm) return;
+
+    setLoading(true);
+    setTimeout(() => {
+      const nextPage = page + 1;
+      const newProducts = allProducts.slice(0, nextPage * PRODUCTS_PER_PAGE);
+      
+      setDisplayedProducts(newProducts);
+      setPage(nextPage);
+      if (newProducts.length >= allProducts.length) {
+        setHasMore(false);
+      }
+      setLoading(false);
+    }, 500); // Simulate network delay
+  }, [page, loading, hasMore, searchTerm]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      // Load more when user is 200px from the bottom
+      if (window.innerHeight + document.documentElement.scrollTop < document.documentElement.offsetHeight - 200) return;
+      loadMoreProducts();
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [loadMoreProducts]);
+
 
   return (
     <div className="w-full">
@@ -329,8 +422,16 @@ export function ProductGrid() {
           )
         })}
       </div>
+       {loading && (
+        <div className="flex justify-center items-center p-4">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      )}
+      {!hasMore && !searchTerm && (
+        <div className="text-center text-muted-foreground p-4">
+            <p>You've reached the end of the list!</p>
+        </div>
+      )}
     </div>
   );
 }
-
-    
