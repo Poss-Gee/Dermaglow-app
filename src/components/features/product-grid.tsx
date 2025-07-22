@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +10,6 @@ import { Heart, Search, ShoppingCart, Star, Loader2 } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { useWishlist } from "@/hooks/use-wishlist";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
 
 const allProducts = [
   {
@@ -312,7 +312,7 @@ export function ProductGrid() {
       product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.brand.toLowerCase().includes(searchTerm.toLowerCase())
   );
-  
+
   const loadMoreProducts = useCallback(() => {
     if (loading || !hasMore || searchTerm) return;
 
@@ -320,7 +320,7 @@ export function ProductGrid() {
     setTimeout(() => {
       const nextPage = page + 1;
       const newProducts = allProducts.slice(0, nextPage * PRODUCTS_PER_PAGE);
-      
+
       setDisplayedProducts(newProducts);
       setPage(nextPage);
       if (newProducts.length >= allProducts.length) {
@@ -332,7 +332,6 @@ export function ProductGrid() {
 
   useEffect(() => {
     const handleScroll = () => {
-      // Load more when user is 200px from the bottom
       if (window.innerHeight + document.documentElement.scrollTop < document.documentElement.offsetHeight - 200) return;
       loadMoreProducts();
     };
@@ -345,29 +344,29 @@ export function ProductGrid() {
   return (
     <div className="w-full">
         <div className="p-4 space-y-4">
-            <p className="text-muted-foreground">Recommended for you</p>
             <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <Input
                     type="search"
-                    placeholder="Search products..."
+                    placeholder="Search products or brands..."
                     className="w-full pl-10 bg-card focus-visible:ring-primary"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
             </div>
         </div>
-      
+
       <div className="px-4 grid grid-cols-2 gap-4 pb-4">
         {filteredProducts.map((product) => {
           const isInWishlist = wishlist.some((item) => item.id === product.id);
           return (
-            <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border">
+            <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border flex flex-col">
               <div className="relative aspect-square w-full">
                 <Image
                   src={product.image}
                   alt={product.name}
                   fill
+                  sizes="(max-width: 768px) 50vw, 33vw"
                   className="object-cover"
                   data-ai-hint={product.hint}
                   loading="lazy"
@@ -375,9 +374,9 @@ export function ProductGrid() {
                 {product.isRecommended && (
                   <Badge className="absolute top-2 left-2 bg-green-500 text-white border-none">Recommended</Badge>
                 )}
-                 <Button 
-                    size="icon" 
-                    variant="ghost" 
+                 <Button
+                    size="icon"
+                    variant="ghost"
                     className="absolute top-2 right-2 h-8 w-8 bg-black/20 hover:bg-black/40 rounded-full"
                     onClick={() => toggleWishlist({
                       id: product.id,
@@ -390,13 +389,13 @@ export function ProductGrid() {
                   <Heart className={cn("w-4 h-4 text-white", isInWishlist && "fill-red-500 text-red-500")} />
                 </Button>
               </div>
-              <div className="p-3">
+              <div className="p-3 flex flex-col flex-grow">
                 <p className="text-xs text-muted-foreground">{product.brand}</p>
-                <h3 className="font-semibold truncate">{product.name}</h3>
+                <h3 className="font-semibold truncate flex-grow">{product.name}</h3>
                 <div className="flex items-center gap-1 text-sm my-1">
                   <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                   <span>{product.rating}</span>
-                  <span className="text-muted-foreground">({product.reviews})</span>
+                  <span className="text-muted-foreground text-xs">({product.reviews})</span>
                 </div>
                 <div className="flex items-baseline gap-2 mb-2">
                   <p className="text-lg font-bold text-primary">GH₵{product.price.toFixed(2)}</p>
@@ -404,8 +403,8 @@ export function ProductGrid() {
                     <p className="text-sm text-muted-foreground line-through">GH₵{product.oldPrice.toFixed(2)}</p>
                   )}
                 </div>
-                <Button 
-                  className="w-full" 
+                <Button
+                  className="w-full mt-auto"
                   onClick={() => addToCart({
                       id: product.id,
                       name: product.name,
