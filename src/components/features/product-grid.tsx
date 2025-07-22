@@ -6,11 +6,23 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Search, ShoppingCart, Star, Loader2 } from "lucide-react";
+import { Heart, Search, ShoppingCart, Star, Loader2, Trash2 } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { useWishlist } from "@/hooks/use-wishlist";
 import { cn } from "@/lib/utils";
-import { useProductsStore } from "@/hooks/use-products";
+import { useProductsStore, Product } from "@/hooks/use-products";
+import { useUserProfile } from "@/hooks/use-user-profile";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const PRODUCTS_PER_PAGE = 8;
 
@@ -18,26 +30,33 @@ export function ProductGrid() {
   const [searchTerm, setSearchTerm] = useState("");
   const { addToCart } = useCart();
   const { wishlist, toggleWishlist } = useWishlist();
-  const { products: allProducts } = useProductsStore();
+  const { products: allProducts, deleteProduct } = useProductsStore();
+  const { profile } = useUserProfile();
 
-  const [displayedProducts, setDisplayedProducts] = useState(allProducts.slice(0, PRODUCTS_PER_PAGE));
+  const [displayedProducts, setDisplayedProducts] = useState<Product[]>([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(allProducts.length > PRODUCTS_PER_PAGE);
+  const [hasMore, setHasMore] = useState(true);
 
-  useEffect(() => {
-    // When the underlying products change (e.g. a merchant adds a new one),
-    // reset the view to show it.
-    setPage(1);
-    setDisplayedProducts(allProducts.slice(0, PRODUCTS_PER_PAGE));
-    setHasMore(allProducts.length > PRODUCTS_PER_PAGE);
-  }, [allProducts]);
-
+  // Memoize filtered products
   const filteredProducts = displayedProducts.filter(
     (product) =>
       product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.brand.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  
+  const loadInitialProducts = useCallback(() => {
+    setLoading(true);
+    const initial = allProducts.slice(0, PRODUCTS_PER_PAGE);
+    setDisplayedProducts(initial);
+    setPage(1);
+    setHasMore(allProducts.length > PRODUCTS_PER_PAGE);
+    setLoading(false);
+  }, [allProducts]);
+
+  useEffect(() => {
+    loadInitialProducts();
+  }, [allProducts, loadInitialProducts]);
 
   const loadMoreProducts = useCallback(() => {
     if (loading || !hasMore || searchTerm) return;
@@ -58,13 +77,13 @@ export function ProductGrid() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.innerHeight + document.documentElement.scrollTop < document.documentElement.offsetHeight - 200) return;
+      if (window.innerHeight + document.documentElement.scrollTop < document.documentElement.offsetHeight - 200 || loading) return;
       loadMoreProducts();
     };
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [loadMoreProducts]);
+  }, [loadMoreProducts, loading]);
 
 
   return (
@@ -86,7 +105,7 @@ export function ProductGrid() {
         {filteredProducts.map((product) => {
           const isInWishlist = wishlist.some((item) => item.id === product.id);
           return (
-            <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border flex flex-col">
+            <div key={product.id} className="bg-card rounded-lg overflow-hidden shadow-lg border border-border flex flex-col group relative">
               <div className="relative aspect-square w-full">
                 <Image
                   src={product.image}
@@ -97,6 +116,27 @@ export function ProductGrid() {
                   data-ai-hint={product.hint}
                   loading="lazy"
                 />
+                {profile.isMerchantMode && (
+                   <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                         <Button variant="destructive" size="icon" className="absolute top-2 left-2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Trash2 className="h-4 w-4" />
+                         </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                          <AlertDialogHeader>
+                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the product "{product.name}".
+                              </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => deleteProduct(product.id)}>Delete</AlertDialogAction>
+                          </AlertDialogFooter>
+                      </AlertDialogContent>
+                   </AlertDialog>
+                )}
                 {product.isRecommended && (
                   <Badge className="absolute top-2 left-2 bg-green-500 text-white border-none">Recommended</Badge>
                 )}

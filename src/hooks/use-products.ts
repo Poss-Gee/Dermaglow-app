@@ -3,6 +3,7 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { toast } from './use-toast';
 
 export interface Product {
     id: number;
@@ -20,6 +21,8 @@ export interface Product {
 interface ProductState {
     products: Product[];
     addProduct: (product: Product) => void;
+    deleteProduct: (productId: number) => void;
+    getUniqueBrands: () => string[];
 }
 
 const initialProducts: Product[] = [
@@ -306,11 +309,25 @@ const initialProducts: Product[] = [
 
 export const useProductsStore = create<ProductState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       products: initialProducts,
       addProduct: (product) => {
         set((state) => ({ products: [product, ...state.products] }));
       },
+      deleteProduct: (productId) => {
+        set((state) => ({
+          products: state.products.filter(p => p.id !== productId)
+        }));
+        toast({
+          title: "Product Deleted",
+          description: "The product has been removed from the store.",
+          variant: "destructive",
+        })
+      },
+      getUniqueBrands: () => {
+        const brands = new Set(get().products.map(p => p.brand));
+        return Array.from(brands).sort();
+      }
     }),
     {
       name: 'product-storage',

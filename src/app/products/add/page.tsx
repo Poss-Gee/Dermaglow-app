@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +15,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { useProductsStore } from '@/hooks/use-products';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { PlusCircle } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 
 const productSchema = z.object({
   name: z.string().min(3, "Product name must be at least 3 characters."),
@@ -28,13 +31,22 @@ const productSchema = z.object({
 
 type ProductFormValues = z.infer<typeof productSchema>;
 
+const newBrandSchema = z.object({
+    newBrandName: z.string().min(2, "Brand name must be at least 2 characters.")
+});
+
 export default function AddProductPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { profile } = useUserProfile();
-  const { addProduct } = useProductsStore();
+  const { addProduct, getUniqueBrands, products } = useProductsStore();
+  const [brands, setBrands] = useState<string[]>([]);
+  const [isAddBrandOpen, setAddBrandOpen] = useState(false);
+  const [newBrandName, setNewBrandName] = useState("");
+  const [newBrandError, setNewBrandError] = useState("");
 
-  const { control, handleSubmit, formState: { errors } } = useForm<ProductFormValues>({
+
+  const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
     defaultValues: {
       name: "",
@@ -46,6 +58,12 @@ export default function AddProductPage() {
       isRecommended: false,
     },
   });
+
+  useEffect(() => {
+    // This will run on mount and whenever the products change
+    setBrands(getUniqueBrands());
+  }, [products, getUniqueBrands]);
+
 
   useEffect(() => {
     // Redirect if not in merchant mode
@@ -69,6 +87,27 @@ export default function AddProductPage() {
     router.push('/products');
   };
 
+  const handleAddBrand = () => {
+    const validation = newBrandSchema.safeParse({ newBrandName });
+    if (!validation.success) {
+        setNewBrandError(validation.error.errors[0].message);
+        return;
+    }
+    
+    const newBrand = validation.data.newBrandName;
+    if (brands.some(b => b.toLowerCase() === newBrand.toLowerCase())) {
+        setNewBrandError("This brand already exists.");
+        return;
+    }
+    const updatedBrands = [...brands, newBrand].sort();
+    setBrands(updatedBrands);
+    setValue('brand', newBrand);
+    setNewBrandName("");
+    setNewBrandError("");
+    setAddBrandOpen(false);
+    toast({ title: `New brand "${newBrand}" added.`});
+  };
+
   if (!profile.isMerchantMode) {
     // Render nothing while redirecting
     return null;
@@ -90,11 +129,51 @@ export default function AddProductPage() {
                 <Controller name="name" control={control} render={({ field }) => <Input id="name" {...field} />} />
                 {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
               </div>
+
               <div className="space-y-2">
-                <Label htmlFor="brand">Brand</Label>
-                <Controller name="brand" control={control} render={({ field }) => <Input id="brand" {...field} />} />
-                {errors.brand && <p className="text-sm text-destructive">{errors.brand.message}</p>}
+                 <Label htmlFor="brand">Brand</Label>
+                 <div className="flex items-center gap-2">
+                    <Controller
+                        name="brand"
+                        control={control}
+                        render={({ field }) => (
+                            <Select onValueChange={field.onChange} value={field.value}>
+                                <SelectTrigger id="brand" className="flex-1">
+                                    <SelectValue placeholder="Select a brand" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {brands.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                        )}
+                    />
+                    <Dialog open={isAddBrandOpen} onOpenChange={setAddBrandOpen}>
+                        <DialogTrigger asChild>
+                            <Button variant="outline" size="icon"><PlusCircle className="h-4 w-4" /></Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Add a New Brand</DialogTitle>
+                            </DialogHeader>
+                            <div className="space-y-2">
+                                <Label htmlFor="new-brand">New Brand Name</Label>
+                                <Input 
+                                    id="new-brand" 
+                                    value={newBrandName}
+                                    onChange={(e) => setNewBrandName(e.target.value)}
+                                />
+                                {newBrandError && <p className="text-sm text-destructive">{newBrandError}</p>}
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
+                                <Button onClick={handleAddBrand}>Add Brand</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                 </div>
+                 {errors.brand && <p className="text-sm text-destructive">{errors.brand.message}</p>}
               </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="price">Price (GH₵)</Label>
