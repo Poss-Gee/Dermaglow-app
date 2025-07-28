@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { ChevronRight, Cog, Bell, Moon, Shield, Package, Edit, LineChart, Briefcase, Heart } from 'lucide-react';
+import { ChevronRight, Cog, Bell, Moon, Shield, Package, Edit, LineChart, Briefcase, Heart, LogOut, LogIn } from 'lucide-react';
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -15,12 +15,15 @@ import { useOrderHistory } from '@/hooks/use-order-history';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '../providers/auth-provider';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 export function UserProfile() {
   const router = useRouter();
   const { toast } = useToast();
-  const { profile, toggleMerchantMode } = useUserProfile();
-  const { name, email, skinType, profileImage, isMerchantMode } = profile;
+  const { profile, toggleMerchantMode, setProfile } = useUserProfile();
+  const { name, skinType, profileImage, isMerchantMode } = profile;
   const { scans } = useScanHistory();
   const { orders } = useOrderHistory();
   const { theme, setTheme } = useTheme();
@@ -28,9 +31,21 @@ export function UserProfile() {
   const [mounted, setMounted] = useState(false);
   const [merchantModeTaps, setMerchantModeTaps] = useState(0);
 
+  const { user } = useAuth();
+
   useEffect(() => {
     setMounted(true);
-  }, []);
+    // Sync firebase auth profile with zustand profile
+    if (user) {
+        setProfile({ name: user.displayName || 'Demo User', email: user.email || 'demo@example.com' });
+    }
+  }, [user, setProfile]);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    toast({ title: 'Logged out successfully.' });
+    router.push('/login');
+  };
 
   const handleMerchantModeToggle = () => {
     const newTaps = merchantModeTaps + 1;
@@ -50,19 +65,33 @@ export function UserProfile() {
       });
     }
   };
+  
+  if (!user) {
+    return (
+        <div className="p-4 flex flex-col items-center justify-center h-[calc(100vh-10rem)] text-center">
+            <p className="mb-4 text-muted-foreground">Log in to view your profile and track your progress.</p>
+            <Button asChild>
+                <Link href="/login">
+                    <LogIn className="mr-2" />
+                    Log In / Sign Up
+                </Link>
+            </Button>
+        </div>
+    )
+  }
 
   return (
     <div className="flex flex-col text-foreground">
         <div className="flex items-center gap-4 mb-6">
             <div className="relative">
               <Avatar className="w-24 h-24 border-4 border-background shadow-md">
-                <AvatarImage src={profileImage || `https://placehold.co/100x100.png`} alt="User" data-ai-hint="woman smiling" />
-                <AvatarFallback>{name.charAt(0)}</AvatarFallback>
+                <AvatarImage src={user.photoURL || profileImage || `https://placehold.co/100x100.png`} alt="User" data-ai-hint="woman smiling" />
+                <AvatarFallback>{user.displayName?.charAt(0) || 'U'}</AvatarFallback>
               </Avatar>
             </div>
             <div className="flex-1 cursor-pointer" onClick={handleMerchantModeToggle} title="Tap 7 times to toggle merchant mode">
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold">{name}</h1>
+                <h1 className="text-2xl font-bold">{user.displayName || 'User'}</h1>
                  <Button 
                     variant="ghost" 
                     size="icon" 
@@ -73,7 +102,7 @@ export function UserProfile() {
                     <span className="sr-only">Edit Profile</span>
                  </Button>
               </div>
-              <p className="text-sm text-muted-foreground">{email}</p>
+              <p className="text-sm text-muted-foreground">{user.email}</p>
               <p className="text-sm text-muted-foreground">Skin Type: {skinType || 'Not set'}</p>
             </div>
         </div>
@@ -147,9 +176,13 @@ export function UserProfile() {
                 </CardContent>
             </Card>
         </div>
-        <div className="pt-4">
+        <div className="pt-4 flex flex-col gap-2">
             <Button asChild>
                 <Link href="/profile/quiz" className="w-full">Take Skin Type Quiz</Link>
+            </Button>
+            <Button onClick={handleLogout} variant="destructive" className="w-full">
+                <LogOut className="mr-2"/>
+                Logout
             </Button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/providers/theme-provider';
+import { AuthProvider } from '@/components/providers/auth-provider';
 
 export const metadata: Metadata = {
   title: 'DermAssist AI',
@@ -30,15 +31,17 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="relative flex min-h-screen w-full flex-col items-center">
-            <div className="w-full max-w-md">
-              <main className="pb-24">
-                {children}
-              </main>
-              <BottomNav />
+          <AuthProvider>
+            <div className="relative flex min-h-screen w-full flex-col items-center">
+              <div className="w-full max-w-md">
+                <main className="pb-24">
+                  {children}
+                </main>
+                <BottomNav />
+              </div>
             </div>
-          </div>
-          <Toaster />
+            <Toaster />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
